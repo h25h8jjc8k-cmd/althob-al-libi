@@ -52,7 +52,7 @@ h2{color:#8a642e}
 <script>
 const URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
 const KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
-const db = supabase.createClient(URL, KEY);
+const supabaseClient = supabase.createClient(URL, KEY);
 
 async function login(){
  const msg = document.getElementById("message");
