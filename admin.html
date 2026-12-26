@@ -1,4 +1,4 @@
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -7,126 +7,96 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#f5f0e5;font-family:Arial}
-header{background:#181818;border-bottom:1px solid #b99a52;padding:20px;text-align:center}
-h1,h2{color:#d8b766}
-main{max-width:1200px;margin:25px auto;padding:15px}
-.card{background:#1b1b1b;border:1px solid #38332a;border-radius:16px;padding:18px;margin-bottom:18px}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border-radius:8px;border:1px solid #555;background:#101010;color:white}
-button{border:0;border-radius:8px;padding:12px 16px;background:#c6a65b;color:#17130b;font-weight:bold;cursor:pointer;margin:4px}
-button.secondary{background:#333;color:white}
-button.danger{background:#963838;color:white}
-button:disabled{opacity:.5}
+body{margin:0;background:#101010;color:#eee;font-family:Arial,sans-serif}
+header{background:#171717;border-bottom:1px solid #b99445;padding:18px;text-align:center}
+h1{color:#d9b45b;margin:0;font-size:23px}
+main{max-width:1100px;margin:20px auto;padding:12px}
+.panel{background:#1c1c1c;border:1px solid #38332a;border-radius:14px;padding:18px;margin-bottom:18px}
+input,select,button{font:inherit;border-radius:9px;padding:12px;margin:5px 0;width:100%}
+input,select{background:#292929;border:1px solid #555;color:white}
+button{background:#c5a04b;color:#111;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#383838;color:white}
+button.danger{background:#963d3d;color:white}
 .hidden{display:none!important}
-.msg{padding:12px;border-radius:8px;margin:10px 0;background:#292929;color:#e6c979}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.item{background:#242424;border:1px solid #444;border-radius:12px;padding:13px}
-.item img{width:100%;height:170px;object-fit:contain;background:#111}
-.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
-.tabs button{flex:1;min-width:100px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:850px}
+.msg{padding:12px;border-radius:8px;margin:10px 0;background:#333;white-space:pre-wrap}
+.gold{color:#d9b45b}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse;min-width:700px}
 th,td{padding:11px;border-bottom:1px solid #444;text-align:right}
-th{color:#d8b766}
-.small{color:#aaa;font-size:13px}
-.status{color:#d8b766;font-weight:bold}
-.order-select{width:22px;height:22px;accent-color:#c6a65b}
-.filter{max-width:260px}
+th{color:#d9b45b}
+.tablewrap{overflow-x:auto}
+.item{background:#292929;padding:12px;border-radius:10px;margin:10px 0}
+.item img{width:85px;height:85px;object-fit:contain;background:#eee;border-radius:8px}
+.small{font-size:13px;color:#bbb}
+#dashboard{display:none}
 </style>
 </head>
 <body>
 <header>
 <h1>الثوب الليبي</h1>
-<p>لوحة التحكم والإدارة</p>
+<div class="small">لوحة إدارة المتجر</div>
 </header>
 
 <main>
-<section id="login" class="card" style="max-width:430px;margin:50px auto">
-<h2>تسجيل دخول الإدارة</h2>
-<label>البريد الإلكتروني</label>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<label>كلمة المرور</label>
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn" onclick="login()">دخول</button>
+<section id="login" class="panel">
+<h2 class="gold">تسجيل دخول الإدارة</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
+<input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+<button id="loginBtn" onclick="loginAdmin()">دخول</button>
 <div id="loginMsg" class="msg hidden"></div>
 </section>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
-<div><h2>مرحباً بك في الإدارة</h2><p class="small">إدارة المنتجات والحجوزات</p></div>
-<button class="danger" onclick="logout()">تسجيل الخروج</button>
+<section id="dashboard">
+<div class="panel">
+<div class="row">
+<h2 class="gold">لوحة التحكم</h2>
+<button class="secondary" style="max-width:130px" onclick="logout()">تسجيل الخروج</button>
+</div>
+<div class="row">
+<button onclick="showSection('orders')">الحجوزات</button>
+<button onclick="showSection('products')">المنتجات</button>
 </div>
 </div>
 
-<div class="tabs">
-<button onclick="showTab('products')">المنتجات</button>
-<button onclick="showTab('add')">إضافة منتج</button>
-<button onclick="showTab('orders')">الحجوزات</button>
-</div>
-
-<section id="products" class="card">
-<h2>المنتجات</h2>
-<button onclick="loadProducts()">تحديث</button>
-<div id="productList" class="grid"></div>
-</section>
-
-<section id="add" class="card hidden">
-<h2>إضافة منتج</h2>
-<label>اسم المنتج</label>
-<input id="pName" placeholder="اسم المنتج">
-<label>السعر بالدينار</label>
-<input id="pPrice" type="number" min="0" placeholder="السعر">
-<label>الوصف</label>
-<textarea id="pDescription" placeholder="وصف المنتج"></textarea>
-<label>الصورة</label>
-<input id="pImage" type="file" accept="image/*">
-<button id="addBtn" onclick="addProduct()">حفظ المنتج</button>
-<div id="addMsg" class="msg hidden"></div>
-</section>
-
-<section id="orders" class="card hidden">
-<h2>حجوزات الزبائن</h2>
-<div class="msg">
-حدد الحجوزات التي سجلتها في برنامج توصيل النورس، ثم اضغط «تم الحجز في النورس».
-</div>
-
-<div style="display:flex;flex-wrap:wrap;gap:8px">
-<button onclick="selectAll(true)">تحديد الكل</button>
-<button class="secondary" onclick="selectAll(false)">إلغاء التحديد</button>
-<button onclick="markNawras()">تم الحجز في النورس</button>
-<button class="secondary" onclick="loadOrders()">تحديث الحجوزات</button>
-</div>
-
-<p id="selectedCount" class="small">المحدد: 0</p>
-
-<select id="orderFilter" class="filter" onchange="renderOrders()">
+<section id="orders" class="panel">
+<h2 class="gold">إدارة الحجوزات</h2>
+<div class="row">
+<select id="orderFilter" onchange="loadOrders()">
 <option value="all">كل الحجوزات</option>
 <option value="غير مسجل">غير مسجل في النورس</option>
 <option value="تم الحجز">تم الحجز في النورس</option>
 </select>
-
-<div class="table-wrap">
+<button class="secondary" onclick="loadOrders()">تحديث الحجوزات</button>
+</div>
+<div class="row">
+<button onclick="selectAll(true)">تحديد الكل</button>
+<button class="secondary" onclick="selectAll(false)">إلغاء التحديد</button>
+</div>
+<button onclick="markSelected()">تم الحجز في النورس</button>
+<div id="orderMsg" class="msg hidden"></div>
+<div class="tablewrap">
 <table>
-<thead>
-<tr>
-<th>اختيار</th>
-<th>الزبون</th>
-<th>الهاتف</th>
-<th>المدينة</th>
-<th>العنوان</th>
-<th>المنتج</th>
-<th>المقاس</th>
-<th>الكمية</th>
-<th>السعر</th>
-<th>تسجيل النورس</th>
-<th>حالة الطلب</th>
-</tr>
-</thead>
-<tbody id="orderList"></tbody>
+<thead><tr>
+<th>تحديد</th><th>الزبون</th><th>الهاتف</th><th>المدينة</th>
+<th>المنتج</th><th>المقاس</th><th>الكمية</th><th>السعر</th><th>حالة النورس</th><th>التاريخ</th>
+</tr></thead>
+<tbody id="ordersBody"></tbody>
 </table>
 </div>
-<div id="orderMsg" class="msg hidden"></div>
+</section>
+
+<section id="products" class="panel hidden">
+<h2 class="gold">إدارة المنتجات</h2>
+<input id="pname" placeholder="اسم المنتج">
+<input id="pprice" type="number" placeholder="السعر">
+<input id="pdesc" placeholder="وصف المنتج">
+<input id="pimage" type="file" accept="image/*">
+<button onclick="addProduct()">إضافة المنتج</button>
+<div id="productMsg" class="msg hidden"></div>
+<hr>
+<h3 class="gold">المنتجات الحالية</h3>
+<div id="productsList"></div>
 </section>
 </section>
 </main>
@@ -134,218 +104,248 @@ th{color:#d8b766}
 <script>
 const URL="https://wqafbcjzcmsxrhhydskl.supabase.co";
 const KEY="sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
-
-const db=supabase.createClient(URL,KEY,{
+const db=window.supabase.createClient(URL,KEY,{
  auth:{
   persistSession:true,
   autoRefreshToken:true,
   detectSessionInUrl:true,
-  storage:localStorage
+  storage:window.localStorage
  }
 });
 
 const $=id=>document.getElementById(id);
-let orders=[];
-let selected=new Set();
 
-function msg(id,text){
- $(id).textContent=text;
- $(id).classList.remove("hidden");
+function message(id,text){
+ const el=$(id);
+ el.textContent=text;
+ el.classList.remove("hidden");
+}
+function hideMessage(id){$(id).classList.add("hidden")}
+
+function showDashboard(){
+ $("login").classList.add("hidden");
+ $("dashboard").style.display="block";
+ loadOrders();
+ loadProducts();
 }
 
-async function login(){
+async function loginAdmin(){
  const email=$("email").value.trim();
  const password=$("password").value;
- if(!email||!password){msg("loginMsg","اكتب البريد وكلمة المرور");return}
- $("loginBtn").disabled=true;
- const {data,error}=await db.auth.signInWithPassword({email,password});
- $("loginBtn").disabled=false;
- if(error){msg("loginMsg","خطأ في الدخول: "+error.message);return}
- $("password").value="";
- openDashboard();
+ const btn=$("loginBtn");
+ hideMessage("loginMsg");
+
+ if(!email||!password){
+  message("loginMsg","أدخل البريد الإلكتروني وكلمة المرور");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="جاري تسجيل الدخول...";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) throw error;
+  if(!data.session) throw new Error("لم يتم إنشاء جلسة الدخول");
+  showDashboard();
+ }catch(e){
+  message("loginMsg","تعذر تسجيل الدخول: "+e.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="دخول";
+ }
 }
 
 async function logout(){
  await db.auth.signOut();
- $("dashboard").classList.add("hidden");
+ $("dashboard").style.display="none";
  $("login").classList.remove("hidden");
+ $("password").value="";
 }
 
-async function openDashboard(){
- const {data}=await db.auth.getSession();
- if(data.session){
-  $("login").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  showTab("products");
- }else{
-  $("login").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
- }
-}
-
-function showTab(id){
- ["products","add","orders"].forEach(x=>$(x).classList.add("hidden"));
- $(id).classList.remove("hidden");
- if(id==="products")loadProducts();
- if(id==="orders")loadOrders();
-}
-
-async function loadProducts(){
- $("productList").innerHTML="جاري تحميل المنتجات...";
- const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
- if(error){$("productList").textContent=error.message;return}
- $("productList").innerHTML="";
- if(!data.length){$("productList").textContent="لا توجد منتجات";return}
- data.forEach(p=>{
-  const div=document.createElement("div");div.className="item";
-  const img=document.createElement("img");img.src=p.image_url||"";
-  const h=document.createElement("h3");h.textContent=p.name;
-  const price=document.createElement("p");price.textContent=p.price+" د.ل";
-  const state=document.createElement("p");state.className="small";state.textContent=p.active?"نشط":"غير نشط";
-  const toggle=document.createElement("button");toggle.textContent=p.active?"إخفاء":"إظهار";
-  toggle.onclick=()=>toggleProduct(p.id,!p.active);
-  const del=document.createElement("button");del.className="danger";del.textContent="حذف";
-  del.onclick=()=>deleteProduct(p.id);
-  div.append(img,h,price,state,toggle,del);
-  $("productList").append(div);
- });
-}
-
-async function addProduct(){
- const name=$("pName").value.trim();
- const price=Number($("pPrice").value);
- const description=$("pDescription").value.trim();
- const file=$("pImage").files[0];
- if(!name||!price||!file){msg("addMsg","أدخل الاسم والسعر والصورة");return}
- $("addBtn").disabled=true;
- try{
-  const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");
-  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-  const {error:upError}=await db.storage.from("products").upload(path,file);
-  if(upError)throw upError;
-  const {data:urlData}=db.storage.from("products").getPublicUrl(path);
-  const {error}=await db.from("products").insert({name,price,description,image_url:urlData.publicUrl,active:true});
-  if(error)throw error;
-  msg("addMsg","تمت إضافة المنتج بنجاح");
-  $("pName").value="";$("pPrice").value="";$("pDescription").value="";$("pImage").value="";
-  loadProducts();
- }catch(e){msg("addMsg","خطأ: "+e.message)}
- $("addBtn").disabled=false;
-}
-
-async function toggleProduct(id,active){
- const {error}=await db.from("products").update({active}).eq("id",id);
- if(error){alert(error.message);return}
- loadProducts();
-}
-
-async function deleteProduct(id){
- if(!confirm("هل تريد حذف المنتج؟"))return;
- const {error}=await db.from("products").delete().eq("id",id);
- if(error){alert(error.message);return}
- loadProducts();
+function showSection(name){
+ $("orders").classList.toggle("hidden",name!=="orders");
+ $("products").classList.toggle("hidden",name!=="products");
+ if(name==="orders")loadOrders();
+ if(name==="products")loadProducts();
 }
 
 async function loadOrders(){
- $("orderList").innerHTML="<tr><td colspan='11'>جاري تحميل الحجوزات...</td></tr>";
- const {data,error}=await db.from("store_orders").select("*").order("created_at",{ascending:false});
- if(error){$("orderList").innerHTML="<tr><td colspan='11'>"+error.message+"</td></tr>";return}
- orders=data||[];
- selected.clear();
- renderOrders();
+ const body=$("ordersBody");
+ body.innerHTML="<tr><td colspan='10'>جاري تحميل الحجوزات...</td></tr>";
+ hideMessage("orderMsg");
+ try{
+  const filter=$("orderFilter").value;
+  let query=db.from("store_orders").select("*").order("created_at",{ascending:false});
+  if(filter!=="all")query=query.eq("nawras_status",filter);
+  const {data,error}=await query;
+  if(error)throw error;
+
+  body.innerHTML="";
+  if(!data||!data.length){
+   body.innerHTML="<tr><td colspan='10'>لا توجد حجوزات</td></tr>";
+   return;
+  }
+
+  data.forEach(o=>{
+   const tr=document.createElement("tr");
+   const values=[
+    o.customer_name,o.phone,o.city,o.product,o.size,
+    o.quantity,o.price,o.nawras_status||"غير مسجل",
+    o.created_at?new Date(o.created_at).toLocaleString("ar-LY"):""
+   ];
+   const td=document.createElement("td");
+   const cb=document.createElement("input");
+   cb.type="checkbox";
+   cb.className="orderCheck";
+   cb.value=o.id;
+   td.appendChild(cb);
+   tr.appendChild(td);
+   values.forEach(v=>{
+    const cell=document.createElement("td");
+    cell.textContent=v??"—";
+    tr.appendChild(cell);
+   });
+   body.appendChild(tr);
+  });
+ }catch(e){
+  body.innerHTML="";
+  message("orderMsg","خطأ في تحميل الحجوزات: "+e.message);
+ }
 }
 
 function selectAll(value){
- const visible=filteredOrders();
- if(value)visible.forEach(o=>selected.add(o.id));
- else visible.forEach(o=>selected.delete(o.id));
- renderOrders();
+ document.querySelectorAll(".orderCheck").forEach(c=>c.checked=value);
 }
 
-function filteredOrders(){
- const filter=$("orderFilter").value;
- return orders.filter(o=>{
-  const s=o.nawras_status||"غير مسجل";
-  return filter==="all"||s===filter;
- });
-}
+async function markSelected(){
+ const ids=[...document.querySelectorAll(".orderCheck:checked")].map(c=>c.value);
+ if(!ids.length){
+  message("orderMsg","حدد حجزاً واحداً على الأقل");
+  return;
+ }
+ if(!confirm("هل أدخلت الحجوزات المحددة في برنامج توصيل النورس؟"))return;
 
-function renderOrders(){
- const list=filteredOrders();
- $("orderList").innerHTML="";
- list.forEach(o=>{
-  const tr=document.createElement("tr");
-  const checkCell=document.createElement("td");
-  const check=document.createElement("input");
-  check.type="checkbox";check.className="order-select";
-  check.checked=selected.has(o.id);
-  check.onchange=()=>{check.checked?selected.add(o.id):selected.delete(o.id);updateCount()};
-  checkCell.append(check);tr.append(checkCell);
-
-  const values=[o.customer_name,o.phone,o.city,o.address,o.product,o.size,o.quantity,(o.price??0)+" د.ل"];
-  values.forEach(v=>{
-   const td=document.createElement("td");td.textContent=v??"-";tr.append(td);
-  });
-
-  const nawras=document.createElement("td");
-  nawras.textContent=o.nawras_status||"غير مسجل";
-  nawras.className="status";tr.append(nawras);
-
-  const statusCell=document.createElement("td");
-  const status=document.createElement("select");
-  ["جديد","تم التأكيد","تم التوصيل","ملغي"].forEach(s=>{
-   const opt=document.createElement("option");opt.value=s;opt.textContent=s;status.append(opt);
-  });
-  status.value=o.status||"جديد";
-  status.onchange=()=>updateOrder(o.id,status.value);
-  statusCell.append(status);tr.append(statusCell);
-
-  $("orderList").append(tr);
- });
- updateCount();
-}
-
-function updateCount(){
- $("selectedCount").textContent="المحدد: "+selected.size;
-}
-
-async function markNawras(){
- if(!selected.size){msg("orderMsg","حدد حجزاً واحداً على الأقل أولاً");return}
- if(!confirm("هل سجلت الحجوزات المحددة فعلاً في برنامج توصيل النورس؟"))return;
-
- const ids=Array.from(selected);
- msg("orderMsg","جاري تسجيل الحجوزات...");
- const {error}=await db.from("store_orders")
-  .update({nawras_status:"تم الحجز"})
-  .in("id",ids);
-
- if(error){msg("orderMsg","تعذر التسجيل: "+error.message);return}
-
- selected.clear();
- msg("orderMsg","تم تسجيل "+ids.length+" حجز بنجاح في برنامج النورس.");
- await loadOrders();
-}
-
-async function updateOrder(id,status){
- const {error}=await db.from("store_orders").update({status}).eq("id",id);
- if(error)alert("خطأ: "+error.message);
- else{
-  const item=orders.find(o=>o.id===id);
-  if(item)item.status=status;
+ try{
+  const {error}=await db.from("store_orders")
+   .update({nawras_status:"تم الحجز"})
+   .in("id",ids);
+  if(error)throw error;
+  message("orderMsg","تم تحديث "+ids.length+" حجز بنجاح");
+  loadOrders();
+ }catch(e){
+  message("orderMsg","تعذر تحديث الحجوزات: "+e.message);
  }
 }
 
-db.auth.onAuthStateChange((event,session)=>{
- if(session){
-  $("login").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
- }else{
-  $("dashboard").classList.add("hidden");
-  $("login").classList.remove("hidden");
- }
-});
+async function loadProducts(){
+ const list=$("productsList");
+ list.innerHTML="جاري تحميل المنتجات...";
+ try{
+  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+  if(error)throw error;
+  list.innerHTML="";
+  if(!data.length){list.textContent="لا توجد منتجات";return}
+  data.forEach(p=>{
+   const item=document.createElement("div");
+   item.className="item";
+   const row=document.createElement("div");
+   row.className="row";
+   if(p.image_url){
+    const img=document.createElement("img");
+    img.src=p.image_url;
+    img.alt=p.name||"";
+    row.appendChild(img);
+   }
+   const info=document.createElement("div");
+   info.innerHTML="";
+   const name=document.createElement("b");
+   name.textContent=p.name||"";
+   const price=document.createElement("p");
+   price.textContent="السعر: "+(p.price??"");
+   const state=document.createElement("p");
+   state.textContent=p.active?"ظاهر في المتجر":"مخفي";
+   info.append(name,price,state);
+   row.appendChild(info);
+   item.appendChild(row);
 
-openDashboard();
+   const toggle=document.createElement("button");
+   toggle.className="secondary";
+   toggle.textContent=p.active?"إخفاء المنتج":"إظهار المنتج";
+   toggle.onclick=()=>toggleProduct(p.id,!p.active);
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="حذف المنتج";
+   del.onclick=()=>deleteProduct(p.id);
+   item.append(toggle,del);
+   list.appendChild(item);
+  });
+ }catch(e){
+  list.textContent="خطأ في تحميل المنتجات: "+e.message;
+ }
+}
+
+async function addProduct(){
+ hideMessage("productMsg");
+ const name=$("pname").value.trim();
+ const price=Number($("pprice").value);
+ const description=$("pdesc").value.trim();
+ const file=$("pimage").files[0];
+
+ if(!name||!price||price<=0||!file){
+  message("productMsg","أدخل اسم المنتج والسعر واختر الصورة");
+  return;
+ }
+ try{
+  const ext=file.name.split(".").pop();
+  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+  const {error:uploadError}=await db.storage.from("products").upload(path,file);
+  if(uploadError)throw uploadError;
+
+  const {data:urlData}=db.storage.from("products").getPublicUrl(path);
+  const {error}=await db.from("products").insert({
+   name,price,description,image_url:urlData.publicUrl,active:true
+  });
+  if(error)throw error;
+
+  message("productMsg","تمت إضافة المنتج بنجاح");
+  $("pname").value="";
+  $("pprice").value="";
+  $("pdesc").value="";
+  $("pimage").value="";
+  loadProducts();
+ }catch(e){
+  message("productMsg","خطأ في إضافة المنتج: "+e.message);
+ }
+}
+
+async function toggleProduct(id,active){
+ try{
+  const {error}=await db.from("products").update({active}).eq("id",id);
+  if(error)throw error;
+  loadProducts();
+ }catch(e){message("productMsg","خطأ: "+e.message)}
+}
+
+async function deleteProduct(id){
+ if(!confirm("هل أنت متأكد من حذف المنتج؟"))return;
+ try{
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error)throw error;
+  loadProducts();
+ }catch(e){message("productMsg","خطأ في الحذف: "+e.message)}
+}
+
+async function checkSession(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session)showDashboard();
+ }catch(e){
+  message("loginMsg","تعذر التحقق من تسجيل الدخول: "+e.message);
+ }
+}
+
+checkSession();
 </script>
 </body>
 </html>
