@@ -84,7 +84,11 @@ button:disabled{opacity:.5;cursor:wait}
 
 <button class="gray" onclick="logout()">تسجيل الخروج</button>
 </div>
-
+<div class="panel">
+<h2>📦 الحجوزات والطلبات</h2>
+<button class="gold" onclick="loadOrders()">تحديث الحجوزات</button>
+<div id="ordersList">جاري تحميل الحجوزات...</div>
+</div>
 <script>
 const SUPABASE_URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
