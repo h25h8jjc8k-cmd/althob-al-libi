@@ -6,36 +6,55 @@
 <title>إدارة الثوب الليبي</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#eee;font-family:Arial}
+body{margin:0;background:#101010;color:#eee;font-family:Arial,sans-serif}
 header{padding:22px;text-align:center;background:#191919;border-bottom:1px solid #c5a04b}
-h1,h2{color:#d8b45d}
-main{max-width:1100px;margin:20px auto;padding:12px}
+h1,h2,h3{color:#d8b45d}
+main{max-width:1200px;margin:20px auto;padding:12px}
 .panel{background:#1c1c1c;border:1px solid #383838;border-radius:13px;padding:17px;margin-bottom:17px}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:15px}
-input,select{background:#292929;color:white;border:1px solid #555}
+input,textarea,select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:15px}
+input,textarea,select{background:#292929;color:white;border:1px solid #555}
+textarea{min-height:85px;resize:vertical}
 button{background:#c5a04b;color:#111;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#444;color:white}
 .danger{background:#9a3838;color:white}
+.activeTab{background:#f0d18a}
 .hidden{display:none!important}
 .msg{background:#303030;padding:12px;border-radius:8px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.row{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1;min-width:120px}
+.nav button{min-width:140px}
 .tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:750px}
-td,th{padding:11px;border-bottom:1px solid #444;text-align:right}
+table{border-collapse:collapse;width:100%;min-width:950px}
+td,th{padding:11px;border-bottom:1px solid #444;text-align:right;vertical-align:middle}
 th{color:#d8b45d}
 .check{width:22px;height:22px}
-.item{background:#292929;padding:12px;border-radius:9px;margin:10px 0}
-.item img{width:85px;height:85px;object-fit:contain;background:white;border-radius:8px}
+.item{background:#292929;padding:13px;border-radius:9px;margin:10px 0}
+.item img{width:90px;height:90px;object-fit:contain;background:#fff;border-radius:8px}
 .small{font-size:12px;color:#aaa}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:15px 0}
+.stat{background:#292929;border:1px solid #444;border-radius:10px;padding:15px;text-align:center}
+.stat strong{display:block;color:#d8b45d;font-size:25px;margin-top:8px}
+.preview{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.preview img{width:85px;height:85px;object-fit:contain;background:#fff;border-radius:8px}
+.productActions{display:flex;gap:7px;flex-wrap:wrap}
+.productActions button{flex:1;min-width:100px}
+.status{color:#d8b45d}
+@media(max-width:600px){
+ main{padding:8px}
+ .panel{padding:12px}
+ header{padding:15px}
+ .nav button{min-width:100%;margin:3px 0}
+}
 </style>
 </head>
 <body>
+
 <header>
 <h1>الثوب الليبي</h1>
 <div class="small">لوحة الإدارة والتحكم</div>
 </header>
+
 <main>
 
 <section id="login" class="panel">
@@ -47,37 +66,46 @@ th{color:#d8b45d}
 </section>
 
 <section id="dashboard" class="hidden">
+
 <div class="panel">
 <div class="row">
 <h2>لوحة التحكم</h2>
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
 </div>
-<div class="row">
-<button onclick="viewOrders('غير مسجل')">الحجوزات الجديدة</button>
-<button onclick="viewOrders('تم الحجز')">تم الحجز في النورس</button>
-<button id="refreshOrders" class="secondary">تحديث</button>
+
+<div class="nav row">
+<button id="ordersTab" class="activeTab">إدارة الحجوزات</button>
+<button id="productsTab" class="secondary">إدارة المنتجات</button>
+<button id="refreshStats" class="secondary">تحديث الإحصائيات</button>
 </div>
-<select id="filter" onchange="loadOrders()" style="display:none">
-<option value="غير مسجل" selected>الحجوزات الجديدة</option>
-<option value="تم الحجز">تم الحجز في النورس</option>
-</select>
+
+<div class="stats">
+<div class="stat">إجمالي المنتجات<strong id="statProducts">—</strong></div>
+<div class="stat">المنتجات النشطة<strong id="statActive">—</strong></div>
+<div class="stat">إجمالي الحجوزات<strong id="statOrders">—</strong></div>
+<div class="stat">الحجوزات الجديدة<strong id="statNew">—</strong></div>
+<div class="stat">تم الحجز في النورس<strong id="statDone">—</strong></div>
+</div>
+</div>
 
 <section id="ordersSection" class="panel">
-<h2>الحجوزات</h2>
+<h2>إدارة الحجوزات</h2>
+
 <div class="row">
-<select id="filter">
-<option value="all">كل الحجوزات</option>
-<option value="غير مسجل">غير مسجل في النورس</option>
-<option value="تم الحجز">تم الحجز في النورس</option>
-</select>
-<button id="refreshOrders" class="secondary">تحديث</button>
+<button id="newOrdersTab">الحجوزات الجديدة</button>
+<button id="doneOrdersTab" class="secondary">تم الحجز في النورس</button>
+<button id="refreshOrders" class="secondary">تحديث الحجوزات</button>
 </div>
+
+<div id="orderMsg" class="msg hidden"></div>
+
 <div class="row">
 <button id="selectAll">تحديد الكل</button>
 <button id="clearAll" class="secondary">إلغاء التحديد</button>
 </div>
+
 <button id="markOrders">تم الحجز في النورس</button>
-<div id="orderMsg" class="msg hidden"></div>
+
 <div class="tablewrap">
 <table>
 <thead>
@@ -100,16 +128,32 @@ th{color:#d8b45d}
 </div>
 </section>
 
-<section id="productsSection" class="panel hidden">
-<h2>إضافة منتج</h2>
+<section id="productsSection" class="hidden">
+
+<div class="panel">
+<h2 id="productFormTitle">إضافة منتج جديد</h2>
+
 <input id="pname" placeholder="اسم المنتج">
-<input id="pprice" type="number" placeholder="السعر">
-<input id="pdesc" placeholder="وصف المنتج">
-<input id="pimage" type="file" accept="image/*">
-<button id="addProduct">إضافة المنتج</button>
+<input id="pprice" type="number" min="0" step="0.01" placeholder="السعر بالدينار الليبي">
+<textarea id="pdesc" placeholder="وصف المنتج"></textarea>
+
+<label class="small">صور المنتج (يمكن اختيار أكثر من صورة)</label>
+<input id="pimages" type="file" accept="image/*" multiple>
+<div id="imagePreview" class="preview"></div>
+
+<div class="row">
+<button id="addProduct">حفظ المنتج</button>
+<button id="cancelEdit" class="secondary hidden">إلغاء التعديل</button>
+</div>
+
 <div id="productMsg" class="msg hidden"></div>
+</div>
+
+<div class="panel">
 <h2>المنتجات الحالية</h2>
-<div id="productsList"></div>
+<div id="productsList">جاري تحميل المنتجات...</div>
+</div>
+
 </section>
 </section>
 </main>
@@ -122,7 +166,11 @@ const KEY="sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
 const SESSION_KEY="althob_admin_session";
 
 const $=id=>document.getElementById(id);
+
 let session=null;
+let currentOrderStatus="غير مسجل";
+let editingProduct=null;
+let existingProductImages=[];
 
 function msg(id,text){
  const el=$(id);
@@ -133,6 +181,7 @@ function clearMsg(id){
  $(id).textContent="";
  $(id).classList.add("hidden");
 }
+
 function headers(token){
  return {
   "apikey":KEY,
@@ -140,7 +189,29 @@ function headers(token){
   "Content-Type":"application/json"
  };
 }
-async function request(path,options={}){
+
+async function refreshSession(){
+ if(!session?.refresh_token)throw new Error("انتهت جلسة الدخول");
+
+ const response=await fetch(BASE+"/auth/v1/token?grant_type=refresh_token",{
+  method:"POST",
+  headers:{
+   "apikey":KEY,
+   "Content-Type":"application/json"
+  },
+  body:JSON.stringify({refresh_token:session.refresh_token})
+ });
+
+ const data=await response.json();
+ if(!response.ok||!data.access_token){
+  clearSession();
+  throw new Error("انتهت جلسة الدخول، سجل الدخول مرة أخرى");
+ }
+ saveSession(data);
+ return data;
+}
+
+async function request(path,options={},retry=true){
  const response=await fetch(BASE+path,{
   ...options,
   headers:{
@@ -148,9 +219,16 @@ async function request(path,options={}){
    ...(options.headers||{})
   }
  });
+
+ if(response.status===401&&retry&&session?.refresh_token){
+  await refreshSession();
+  return request(path,options,false);
+ }
+
  const text=await response.text();
  let data=null;
  try{data=text?JSON.parse(text):null}catch(e){data=text}
+
  if(!response.ok){
   throw new Error(data?.message||data?.msg||data?.error_description||data?.error||("خطأ HTTP "+response.status));
  }
@@ -168,6 +246,7 @@ function clearSession(){
 
 async function login(){
  clearMsg("loginMsg");
+
  const email=$("email").value.trim();
  const password=$("password").value;
  const btn=$("loginBtn");
@@ -179,6 +258,7 @@ async function login(){
 
  btn.disabled=true;
  btn.textContent="جاري تسجيل الدخول...";
+
  try{
   const response=await fetch(BASE+"/auth/v1/token?grant_type=password",{
    method:"POST",
@@ -190,6 +270,7 @@ async function login(){
   });
 
   const data=await response.json();
+
   if(!response.ok){
    throw new Error(data.msg||data.message||data.error_description||"بيانات الدخول غير صحيحة");
   }
@@ -197,6 +278,7 @@ async function login(){
 
   saveSession(data);
   openDashboard();
+
  }catch(e){
   msg("loginMsg","فشل الدخول: "+e.message);
  }finally{
@@ -209,7 +291,7 @@ function openDashboard(){
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
  showSection("orders");
- loadOrders();
+ loadStats();
 }
 
 async function logout(){
@@ -220,10 +302,27 @@ async function logout(){
 }
 
 function showSection(section){
- $("ordersSection").classList.toggle("hidden",section!=="orders");
- $("productsSection").classList.toggle("hidden",section!=="products");
- if(section==="orders")loadOrders();
- if(section==="products")loadProducts();
+ const orders=section==="orders";
+
+ $("ordersSection").classList.toggle("hidden",!orders);
+ $("productsSection").classList.toggle("hidden",orders);
+
+ $("ordersTab").classList.toggle("activeTab",orders);
+ $("ordersTab").classList.toggle("secondary",!orders);
+ $("productsTab").classList.toggle("activeTab",!orders);
+ $("productsTab").classList.toggle("secondary",orders);
+
+ if(orders)loadOrders();
+ else loadProducts();
+}
+
+function viewOrders(status){
+ currentOrderStatus=status;
+ $("newOrdersTab").classList.toggle("activeTab",status==="غير مسجل");
+ $("newOrdersTab").classList.toggle("secondary",status!=="غير مسجل");
+ $("doneOrdersTab").classList.toggle("activeTab",status==="تم الحجز");
+ $("doneOrdersTab").classList.toggle("secondary",status!=="تم الحجز");
+ loadOrders();
 }
 
 async function loadOrders(){
@@ -233,21 +332,24 @@ async function loadOrders(){
 
  try{
   let path="/rest/v1/store_orders?select=*&order=created_at.desc";
-  const filter=$("filter").value;
-  if(filter!=="all"){
-   path+="&nawras_status=eq."+encodeURIComponent(filter);
+
+  if(currentOrderStatus==="غير مسجل"){
+   path+="&or="+encodeURIComponent("(nawras_status.eq.غير مسجل,nawras_status.is.null)");
+  }else{
+   path+="&nawras_status=eq."+encodeURIComponent("تم الحجز");
   }
 
   const data=await request(path);
   body.innerHTML="";
 
   if(!data.length){
-   body.innerHTML="<tr><td colspan='11'>لا توجد حجوزات</td></tr>";
+   body.innerHTML="<tr><td colspan='11'>لا توجد حجوزات في هذا القسم.</td></tr>";
    return;
   }
 
   data.forEach(o=>{
    const tr=document.createElement("tr");
+
    const td=document.createElement("td");
    const cb=document.createElement("input");
    cb.type="checkbox";
@@ -267,31 +369,40 @@ async function loadOrders(){
     cell.textContent=value??"—";
     tr.appendChild(cell);
    });
+
    body.appendChild(tr);
   });
+
  }catch(e){
   body.innerHTML="";
   msg("orderMsg","تعذر تحميل الحجوزات:\n"+e.message);
  }
 }
-function viewOrders(status){
- $("filter").value=status;
- loadOrders();
-}
+
 function selectOrders(value){
  document.querySelectorAll(".orderCheck").forEach(c=>c.checked=value);
 }
 
 async function markOrders(){
+ if(currentOrderStatus!=="غير مسجل"){
+  msg("orderMsg","هذا القسم للحجوزات المسجلة بالفعل في النورس.");
+  return;
+ }
+
  const ids=[...document.querySelectorAll(".orderCheck:checked")].map(c=>c.value);
+
  if(!ids.length){
   msg("orderMsg","حدد حجزاً واحداً على الأقل.");
   return;
  }
+
  if(!confirm("هل أدخلت الحجوزات المحددة يدوياً في برنامج النورس؟"))return;
 
+ const btn=$("markOrders");
+ btn.disabled=true;
+
  try{
-  const result=await request(
+  await request(
    "/rest/v1/store_orders?id=in.("+ids.join(",")+")",
    {
     method:"PATCH",
@@ -299,11 +410,181 @@ async function markOrders(){
     body:JSON.stringify({nawras_status:"تم الحجز"})
    }
   );
-$("filter").value="غير مسجل";
-msg("orderMsg","تم نقل الحجوزات إلى قسم تم الحجز في النورس بنجاح.");
-loadOrders();
+
+  msg("orderMsg","تم نقل الحجوزات إلى قسم تم الحجز في النورس بنجاح.");
+  await loadOrders();
+  await loadStats();
+
  }catch(e){
   msg("orderMsg","تعذر تحديث الحجوزات:\n"+e.message);
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function loadStats(){
+ try{
+  const [products,orders]=await Promise.all([
+   request("/rest/v1/products?select=id,active"),
+   request("/rest/v1/store_orders?select=id,nawras_status")
+  ]);
+
+  $("statProducts").textContent=products.length;
+  $("statActive").textContent=products.filter(p=>p.active===true).length;
+  $("statOrders").textContent=orders.length;
+  $("statNew").textContent=orders.filter(o=>!o.nawras_status||o.nawras_status==="غير مسجل").length;
+  $("statDone").textContent=orders.filter(o=>o.nawras_status==="تم الحجز").length;
+
+ }catch(e){
+  console.error("Stats:",e);
+ }
+}
+
+function previewImages(){
+ const box=$("imagePreview");
+ box.innerHTML="";
+
+ [...$("pimages").files].forEach(file=>{
+  if(!file.type.startsWith("image/"))return;
+  const img=document.createElement("img");
+  img.src=URL.createObjectURL(file);
+  box.appendChild(img);
+ });
+}
+
+async function uploadImages(files){
+ const urls=[];
+
+ for(const file of files){
+  if(!file.type.startsWith("image/")){
+   throw new Error("يوجد ملف ليس صورة.");
+  }
+
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+(ext||"jpg");
+
+  const upload=await fetch(BASE+"/storage/v1/object/products/"+path,{
+   method:"POST",
+   headers:{
+    "apikey":KEY,
+    "Authorization":"Bearer "+session.access_token,
+    "Content-Type":file.type||"image/jpeg",
+    "x-upsert":"false"
+   },
+   body:file
+  });
+
+  if(!upload.ok){
+   const error=await upload.text();
+   throw new Error("فشل رفع الصورة: "+error);
+  }
+
+  urls.push(BASE+"/storage/v1/object/public/products/"+path);
+ }
+
+ return urls;
+}
+
+function resetProductForm(){
+ editingProduct=null;
+ existingProductImages=[];
+ $("pname").value="";
+ $("pprice").value="";
+ $("pdesc").value="";
+ $("pimages").value="";
+ $("imagePreview").innerHTML="";
+ $("productFormTitle").textContent="إضافة منتج جديد";
+ $("addProduct").textContent="حفظ المنتج";
+ $("cancelEdit").classList.add("hidden");
+}
+
+function editProduct(p){
+ editingProduct=p;
+ existingProductImages=Array.isArray(p.image_urls)&&p.image_urls.length
+  ?[...p.image_urls]
+  :(p.image_url?[p.image_url]:[]);
+
+ $("pname").value=p.name||"";
+ $("pprice").value=p.price||"";
+ $("pdesc").value=p.description||"";
+ $("pimages").value="";
+ $("productFormTitle").textContent="تعديل المنتج";
+ $("addProduct").textContent="حفظ التعديلات";
+ $("cancelEdit").classList.remove("hidden");
+
+ const preview=$("imagePreview");
+ preview.innerHTML="";
+
+ existingProductImages.forEach(url=>{
+  const img=document.createElement("img");
+  img.src=url;
+  preview.appendChild(img);
+ });
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function addProduct(){
+ clearMsg("productMsg");
+
+ const name=$("pname").value.trim();
+ const price=Number($("pprice").value);
+ const description=$("pdesc").value.trim();
+ const files=[...$("pimages").files];
+
+ if(!name||!Number.isFinite(price)||price<=0){
+  msg("productMsg","أدخل اسم المنتج وسعراً صحيحاً.");
+  return;
+ }
+
+ if(!editingProduct&&files.length===0){
+  msg("productMsg","اختر صورة واحدة على الأقل للمنتج.");
+  return;
+ }
+
+ const btn=$("addProduct");
+ btn.disabled=true;
+ btn.textContent="جاري الحفظ...";
+
+ try{
+  const uploaded=files.length?await uploadImages(files):[];
+  const allImages=[...existingProductImages,...uploaded];
+
+  const productData={
+   name,
+   price,
+   description,
+   image_url:allImages[0]||"",
+   image_urls:allImages
+  };
+
+  if(editingProduct){
+   await request("/rest/v1/products?id=eq."+encodeURIComponent(editingProduct.id),{
+    method:"PATCH",
+    headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify(productData)
+   });
+   msg("productMsg","تم تعديل المنتج بنجاح.");
+  }else{
+   productData.active=true;
+
+   await request("/rest/v1/products",{
+    method:"POST",
+    headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify(productData)
+   });
+   msg("productMsg","تمت إضافة المنتج بنجاح.");
+  }
+
+  resetProductForm();
+  await loadProducts();
+  await loadStats();
+
+ }catch(e){
+  msg("productMsg","تعذر حفظ المنتج:\n"+e.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent=editingProduct?"حفظ التعديلات":"حفظ المنتج";
  }
 }
 
@@ -311,33 +592,58 @@ async function loadProducts(){
  const list=$("productsList");
  list.textContent="جاري تحميل المنتجات...";
  clearMsg("productMsg");
+
  try{
   const data=await request("/rest/v1/products?select=*&order=created_at.desc");
   list.innerHTML="";
+
   if(!data.length){
-   list.textContent="لا توجد منتجات.";
+   list.textContent="لا توجد منتجات حالياً.";
    return;
   }
+
   data.forEach(p=>{
    const item=document.createElement("div");
    item.className="item";
+
    const row=document.createElement("div");
    row.className="row";
-   if(p.image_url){
+
+   const images=Array.isArray(p.image_urls)&&p.image_urls.length
+    ?p.image_urls
+    :(p.image_url?[p.image_url]:[]);
+
+   images.forEach(url=>{
     const img=document.createElement("img");
-    img.src=p.image_url;
+    img.src=url;
+    img.alt=p.name||"صورة المنتج";
     row.appendChild(img);
-   }
+   });
+
    const info=document.createElement("div");
    const name=document.createElement("b");
-   name.textContent=p.name||"";
+   name.textContent=p.name||"بدون اسم";
+
    const price=document.createElement("p");
-   price.textContent="السعر: "+(p.price??"");
+   price.textContent="السعر: "+(p.price??"—")+" د.ل";
+
+   const description=document.createElement("p");
+   description.textContent=p.description||"";
+
    const status=document.createElement("p");
-   status.textContent=p.active?"ظاهر في المتجر":"مخفي";
-   info.append(name,price,status);
+   status.className="status";
+   status.textContent=p.active?"ظاهر في المتجر":"مخفي من المتجر";
+
+   info.append(name,price,description,status);
    row.appendChild(info);
    item.appendChild(row);
+
+   const actions=document.createElement("div");
+   actions.className="productActions";
+
+   const edit=document.createElement("button");
+   edit.textContent="تعديل المنتج";
+   edit.onclick=()=>editProduct(p);
 
    const toggle=document.createElement("button");
    toggle.className="secondary";
@@ -349,69 +655,13 @@ async function loadProducts(){
    del.textContent="حذف المنتج";
    del.onclick=()=>deleteProduct(p.id);
 
-   item.append(toggle,del);
+   actions.append(edit,toggle,del);
+   item.appendChild(actions);
    list.appendChild(item);
   });
+
  }catch(e){
   list.textContent="خطأ في تحميل المنتجات: "+e.message;
- }
-}
-
-async function addProduct(){
- clearMsg("productMsg");
- const name=$("pname").value.trim();
- const price=Number($("pprice").value);
- const description=$("pdesc").value.trim();
- const file=$("pimage").files[0];
-
- if(!name||!price||price<=0||!file){
-  msg("productMsg","أدخل اسم المنتج والسعر واختر صورة.");
-  return;
- }
-
- try{
-  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
-  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-
-  const upload=await fetch(
-   BASE+"/storage/v1/object/products/"+path,
-   {
-    method:"POST",
-    headers:{
-     "apikey":KEY,
-     "Authorization":"Bearer "+session.access_token,
-     "Content-Type":file.type||"image/jpeg",
-     "x-upsert":"false"
-    },
-    body:file
-   }
-  );
-  if(!upload.ok){
-   const error=await upload.text();
-   throw new Error("فشل رفع الصورة: "+error);
-  }
-
-  const imageUrl=BASE+"/storage/v1/object/public/products/"+path;
-  await request("/rest/v1/products",{
-   method:"POST",
-   headers:{"Prefer":"return=minimal"},
-   body:JSON.stringify({
-    name:name,
-    price:price,
-    description:description,
-    image_url:imageUrl,
-    active:true
-   })
-  });
-
-  msg("productMsg","تمت إضافة المنتج بنجاح.");
-  $("pname").value="";
-  $("pprice").value="";
-  $("pdesc").value="";
-  $("pimage").value="";
-  loadProducts();
- }catch(e){
-  msg("productMsg","خطأ: "+e.message);
  }
 }
 
@@ -422,20 +672,27 @@ async function toggleProduct(id,active){
    headers:{"Prefer":"return=minimal"},
    body:JSON.stringify({active})
   });
-  loadProducts();
+
+  await loadProducts();
+  await loadStats();
+
  }catch(e){
   msg("productMsg","تعذر تعديل المنتج: "+e.message);
  }
 }
 
 async function deleteProduct(id){
- if(!confirm("هل تريد حذف المنتج؟"))return;
+ if(!confirm("هل أنت متأكد من حذف هذا المنتج؟"))return;
+
  try{
   await request("/rest/v1/products?id=eq."+encodeURIComponent(id),{
    method:"DELETE",
    headers:{"Prefer":"return=minimal"}
   });
-  loadProducts();
+
+  await loadProducts();
+  await loadStats();
+
  }catch(e){
   msg("productMsg","تعذر حذف المنتج: "+e.message);
  }
@@ -448,43 +705,42 @@ $("password").addEventListener("keydown",e=>{
 $("email").addEventListener("keydown",e=>{
  if(e.key==="Enter")login();
 });
+
 $("logoutBtn").addEventListener("click",logout);
 $("ordersTab").addEventListener("click",()=>showSection("orders"));
 $("productsTab").addEventListener("click",()=>showSection("products"));
+$("refreshStats").addEventListener("click",loadStats);
 $("refreshOrders").addEventListener("click",loadOrders);
-$("filter").addEventListener("change",loadOrders);
+$("newOrdersTab").addEventListener("click",()=>viewOrders("غير مسجل"));
+$("doneOrdersTab").addEventListener("click",()=>viewOrders("تم الحجز"));
 $("selectAll").addEventListener("click",()=>selectOrders(true));
 $("clearAll").addEventListener("click",()=>selectOrders(false));
 $("markOrders").addEventListener("click",markOrders);
 $("addProduct").addEventListener("click",addProduct);
+$("cancelEdit").addEventListener("click",resetProductForm);
+$("pimages").addEventListener("change",previewImages);
 
-try{
- const saved=localStorage.getItem(SESSION_KEY);
- if(saved){
+async function initialize(){
+ try{
+  const saved=localStorage.getItem(SESSION_KEY);
+  if(!saved)return;
+
   session=JSON.parse(saved);
-  if(session.access_token&&session.refresh_token){
-   fetch(BASE+"/auth/v1/token?grant_type=refresh_token",{
-    method:"POST",
-    headers:{"apikey":KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({refresh_token:session.refresh_token})
-   }).then(async r=>{
-    const d=await r.json();
-    if(r.ok&&d.access_token){
-     saveSession(d);
-     if(!$("dashboard").classList.contains("hidden"))return;
-     openDashboard();
-    }else{
-     clearSession();
-    }
-   }).catch(()=>{});
-   openDashboard();
-  }else{
+
+  if(!session.access_token||!session.refresh_token){
    clearSession();
+   return;
   }
+
+  await refreshSession();
+  openDashboard();
+
+ }catch(e){
+  clearSession();
  }
-}catch(e){
- clearSession();
 }
+
+initialize();
 </script>
 </body>
 </html>
