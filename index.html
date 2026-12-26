@@ -806,8 +806,60 @@ function updateTotal(){
 
 document.getElementById("quantity").addEventListener("input",updateTotal);
 
+
 document.getElementById("orderForm").addEventListener("submit",async function(e){
   e.preventDefault();
+
+  if(!selectedProduct){
+    showToast("يرجى اختيار المنتج");
+    return;
+  }
+
+  const button = document.getElementById("submitOrder");
+
+  if(button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = "جاري إرسال الطلب...";
+
+  const quantity = Math.max(1,Number(document.getElementById("quantity").value) || 1);
+
+  const order = {
+    customer_name:document.getElementById("customerName").value.trim(),
+    phone:document.getElementById("phone").value.trim(),
+    city:document.getElementById("city").value,
+    address:document.getElementById("address").value.trim(),
+    product:selectedProduct.name,
+    size:document.getElementById("size").value,
+    quantity:quantity,
+    price:Number(selectedProduct.price) * quantity,
+    status:"جديد",
+    notes:"طلب من متجر الثوب الليبي"
+  };
+
+  try{
+    const {data,error} = await db
+      .from("store_orders")
+      .insert([order])
+      .select();
+
+    if(error) throw error;
+
+    document.getElementById("orderForm").reset();
+    document.getElementById("quantity").value = 1;
+    closeModal("orderModal");
+
+    alert("تم الطلب بنجاح!\n\nللاستعلام عن طلبك والتواصل مع المتجر:\n0920273148");
+
+  }catch(error){
+    console.error("Order Error:",error);
+    alert("تعذر إرسال الطلب. حاول مرة أخرى أو تواصل معنا على 0920273148");
+  }finally{
+    button.disabled = false;
+    button.textContent = "تأكيد وإرسال الطلب";
+  }
+});
+
 
   if(!selectedProduct){
     showToast("يرجى اختيار المنتج");
