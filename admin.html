@@ -145,7 +145,7 @@ async function logout(){
 }
 
 let loginBox;
-db.auth.getSession().then(({data})=>{
+supabaseClient...auth.getSession().then(({data})=>{
  if(data.session)showPanel();
 });
 </script>
