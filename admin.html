@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة متجر الثوب الليبي</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f4f4f4;margin:0;padding:18px;color:#222}
+main{max-width:850px;margin:auto}
+.box{background:white;padding:18px;border-radius:12px;margin:15px 0}
+input,button,select{padding:12px;margin:6px 0;width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:7px}
+button{background:#222;color:white;border:0;font-weight:bold}
+h2{color:#8a642e}
+.item{border-bottom:1px solid #ddd;padding:12px 0}
+</style>
+</head>
+<body>
+<main>
+<h2>متجر الثوب الليبي</h2>
+<h3>لوحة الإدارة</h3>
+
+<div class="box" id="login">
+<h3>دخول المدير</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<p id="message"></p>
+</div>
+
+<div id="panel" hidden>
+<div class="box">
+<h3>طلبات الزبائن</h3>
+<button onclick="loadOrders()">تحديث الطلبات</button>
+<div id="orders"></div>
+</div>
+
+<div class="box">
+<h3>إضافة منتج جديد</h3>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="السعر بالدينار">
+<input id="image" placeholder="رابط صورة المنتج">
+<input id="description" placeholder="وصف المنتج">
+<button onclick="addProduct()">إضافة المنتج</button>
+<p id="productMessage"></p>
+</div>
+<button onclick="logout()">تسجيل الخروج</button>
+</div>
+</main>
+
+<script>
+const URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
+const KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
+const db = supabase.createClient(URL, KEY);
+
+async function login(){
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value,
+  password:document.getElementById("password").value
+ });
+ if(error){message.textContent=error.message;return;}
+ showPanel();
+}
+
+async function showPanel(){
+ loginBox=document.getElementById("login");
+ loginBox.hidden=true;
+ document.getElementById("panel").hidden=false;
+ loadOrders();
+}
+
+async function loadOrders(){
+ const area=document.getElementById("orders");
+ area.textContent="جاري تحميل الطلبات...";
+ const {data,error}=await db.from("store_orders")
+ .select("*").order("created_at",{ascending:false});
+ if(error){area.textContent="خطأ: "+error.message;return;}
+ area.innerHTML="";
+ data.forEach(o=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const details=document.createElement("div");
+  details.textContent=
+   "الزبون: "+o.customer_name+
+   " | الهاتف: "+o.phone+
+   " | المدينة: "+o.city+
+   " | العنوان: "+o.address+
+   " | المنتج: "+o.product+
+   " | المقاس: "+o.size+
+   " | الكمية: "+o.quantity+
+   " | السعر: "+o.price+
+   " | ملاحظات: "+(o.notes||"لا يوجد");
+  const select=document.createElement("select");
+  ["جديد","قيد التجهيز","تم التسليم","ملغي"].forEach(s=>{
+   const op=document.createElement("option");
+   op.value=s;op.textContent=s;
+   if(o.status===s)op.selected=true;
+   select.appendChild(op);
+  });
+  select.onchange=async()=>{
+   const {error}=await db.from("store_orders")
+   .update({status:select.value}).eq("id",o.id);
+   if(error)alert(error.message);
+   else alert("تم تحديث حالة الطلب");
+  };
+  div.append(details,select);
+  area.appendChild(div);
+ });
+}
+
+async function addProduct(){
+ const name=document.getElementById("name").value;
+ const price=Number(document.getElementById("price").value);
+ const image_url=document.getElementById("image").value;
+ const description=document.getElementById("description").value;
+ if(!name||!price){alert("اكتب اسم المنتج والسعر");return;}
+ const {error}=await db.from("products").insert({
+  name,price,image_url,description,active:true
+ });
+ document.getElementById("productMessage").textContent=
+ error?"خطأ: "+error.message:"تمت إضافة المنتج بنجاح";
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+let loginBox;
+db.auth.getSession().then(({data})=>{
+ if(data.session)showPanel();
+});
+</script>
+</body>
+</html>
