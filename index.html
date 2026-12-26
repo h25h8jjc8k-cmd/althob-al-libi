@@ -844,10 +844,16 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
   };
 
   try{
-    const {data,error} = await db
-      .from("store_orders")
-      .insert([order])
-      .select();
+   const result = await Promise.race([
+  db.from("store_orders").insert([order]),
+  new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("TIMEOUT")), 15000)
+  )
+]);
+
+const error = result.error;
+
+if(error) throw error;
 
     if(error) throw error;
 
