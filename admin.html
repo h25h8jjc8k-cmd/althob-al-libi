@@ -6,148 +6,238 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة متجر الثوب الليبي</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{font-family:Arial;background:#f4f4f4;margin:0;padding:18px;color:#222}
-main{max-width:850px;margin:auto}
-.box{background:white;padding:18px;border-radius:12px;margin:15px 0}
-input,button,select{padding:12px;margin:6px 0;width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:7px}
-button{background:#222;color:white;border:0;font-weight:bold}
-h2{color:#8a642e}
-.item{border-bottom:1px solid #ddd;padding:12px 0}
+body {
+  font-family: Arial;
+  background: #f4f4f4;
+  margin: 0;
+  padding: 18px;
+  color: #222;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+}
+.box {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+input, button, select {
+  padding: 12px;
+  margin: 6px 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+}
+button {
+  background: #222;
+  color: white;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+h2 {
+  color: #8a642e;
+}
+.item {
+  border-bottom: 1px solid #ddd;
+  padding: 12px 0;
+  line-height: 1.8;
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <h2>متجر الثوب الليبي</h2>
 <h3>لوحة الإدارة</h3>
 
 <div class="box" id="login">
-<h3>دخول المدير</h3>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">دخول</button>
-<p id="message"></p>
+  <h3>دخول المدير</h3>
+  <input id="email" type="email" placeholder="البريد الإلكتروني">
+  <input id="password" type="password" placeholder="كلمة المرور">
+  <button onclick="login()">دخول</button>
+  <p id="message"></p>
 </div>
 
 <div id="panel" hidden>
-<div class="box">
-<h3>طلبات الزبائن</h3>
-<button onclick="loadOrders()">تحديث الطلبات</button>
-<div id="orders"></div>
+
+  <div class="box">
+    <h3>طلبات الزبائن</h3>
+    <button onclick="loadOrders()">تحديث الطلبات</button>
+    <div id="orders"></div>
+  </div>
+
+  <div class="box">
+    <h3>إضافة منتج جديد</h3>
+    <input id="name" placeholder="اسم المنتج">
+    <input id="price" type="number" placeholder="السعر بالدينار">
+    <input id="image" placeholder="رابط صورة المنتج">
+    <input id="description" placeholder="وصف المنتج">
+    <button onclick="addProduct()">إضافة المنتج</button>
+    <p id="productMessage"></p>
+  </div>
+
+  <button onclick="logout()">تسجيل الخروج</button>
 </div>
 
-<div class="box">
-<h3>إضافة منتج جديد</h3>
-<input id="name" placeholder="اسم المنتج">
-<input id="price" type="number" placeholder="السعر بالدينار">
-<input id="image" placeholder="رابط صورة المنتج">
-<input id="description" placeholder="وصف المنتج">
-<button onclick="addProduct()">إضافة المنتج</button>
-<p id="productMessage"></p>
-</div>
-<button onclick="logout()">تسجيل الخروج</button>
-</div>
 </main>
 
 <script>
 const URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
 const KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
+
 const supabaseClient = supabase.createClient(URL, KEY);
 
-async function login(){
- const msg = document.getElementById("message");
- msg.textContent = "جاري تسجيل الدخول...";
+async function login() {
+  const msg = document.getElementById("message");
+  msg.textContent = "جاري تسجيل الدخول...";
 
- try {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-  const {error} = await db.auth.signInWithPassword({
-   email: email,
-   password: password
-  });
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  if(error){
-   msg.textContent = "خطأ: " + error.message;
-   return;
+    if (error) {
+      msg.textContent = "خطأ: " + error.message;
+      return;
+    }
+
+    msg.textContent = "تم الدخول بنجاح";
+    await showPanel();
+
+  } catch (e) {
+    msg.textContent = "حدث خطأ: " + e.message;
+  }
+}
+
+async function showPanel() {
+  document.getElementById("login").hidden = true;
+  document.getElementById("panel").hidden = false;
+  await loadOrders();
+}
+
+async function loadOrders() {
+  const area = document.getElementById("orders");
+  area.textContent = "جاري تحميل الطلبات...";
+
+  const { data, error } = await supabaseClient
+    .from("store_orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    area.textContent = "خطأ: " + error.message;
+    return;
   }
 
-  msg.textContent = "تم الدخول بنجاح";
-  await showPanel();
+  area.innerHTML = "";
 
- } catch(e) {
-  msg.textContent = "حدث خطأ: " + e.message;
- }
-}
+  if (!data || data.length === 0) {
+    area.textContent = "لا توجد طلبات حالياً";
+    return;
+  }
 
-async function showPanel(){
- loginBox=document.getElementById("login");
- loginBox.hidden=true;
- document.getElementById("panel").hidden=false;
- loadOrders();
-}
+  data.forEach(o => {
+    const div = document.createElement("div");
+    div.className = "item";
 
-async function loadOrders(){
- const area=document.getElementById("orders");
- area.textContent="جاري تحميل الطلبات...";
- const {data,error}=await db.from("store_orders")
- .select("*").order("created_at",{ascending:false});
- if(error){area.textContent="خطأ: "+error.message;return;}
- area.innerHTML="";
- data.forEach(o=>{
-  const div=document.createElement("div");
-  div.className="item";
-  const details=document.createElement("div");
-  details.textContent=
-   "الزبون: "+o.customer_name+
-   " | الهاتف: "+o.phone+
-   " | المدينة: "+o.city+
-   " | العنوان: "+o.address+
-   " | المنتج: "+o.product+
-   " | المقاس: "+o.size+
-   " | الكمية: "+o.quantity+
-   " | السعر: "+o.price+
-   " | ملاحظات: "+(o.notes||"لا يوجد");
-  const select=document.createElement("select");
-  ["جديد","قيد التجهيز","تم التسليم","ملغي"].forEach(s=>{
-   const op=document.createElement("option");
-   op.value=s;op.textContent=s;
-   if(o.status===s)op.selected=true;
-   select.appendChild(op);
+    const details = document.createElement("div");
+    details.textContent =
+      "الزبون: " + o.customer_name +
+      " | الهاتف: " + o.phone +
+      " | المدينة: " + o.city +
+      " | العنوان: " + o.address +
+      " | المنتج: " + o.product +
+      " | المقاس: " + o.size +
+      " | الكمية: " + o.quantity +
+      " | السعر: " + o.price +
+      " | ملاحظات: " + (o.notes || "لا يوجد");
+
+    const select = document.createElement("select");
+
+    ["جديد", "قيد التجهيز", "تم التسليم", "ملغي"].forEach(s => {
+      const op = document.createElement("option");
+      op.value = s;
+      op.textContent = s;
+      if (o.status === s) op.selected = true;
+      select.appendChild(op);
+    });
+
+    select.onchange = async () => {
+      const { error } = await supabaseClient
+        .from("store_orders")
+        .update({ status: select.value })
+        .eq("id", o.id);
+
+      if (error) {
+        alert("خطأ: " + error.message);
+      } else {
+        alert("تم تحديث حالة الطلب");
+      }
+    };
+
+    div.append(details, select);
+    area.appendChild(div);
   });
-  select.onchange=async()=>{
-   const {error}=await db.from("store_orders")
-   .update({status:select.value}).eq("id",o.id);
-   if(error)alert(error.message);
-   else alert("تم تحديث حالة الطلب");
-  };
-  div.append(details,select);
-  area.appendChild(div);
- });
 }
 
-async function addProduct(){
- const name=document.getElementById("name").value;
- const price=Number(document.getElementById("price").value);
- const image_url=document.getElementById("image").value;
- const description=document.getElementById("description").value;
- if(!name||!price){alert("اكتب اسم المنتج والسعر");return;}
- const {error}=await db.from("products").insert({
-  name,price,image_url,description,active:true
- });
- document.getElementById("productMessage").textContent=
- error?"خطأ: "+error.message:"تمت إضافة المنتج بنجاح";
+async function addProduct() {
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const image_url = document.getElementById("image").value.trim();
+  const description = document.getElementById("description").value.trim();
+
+  if (!name || !price || price <= 0) {
+    alert("اكتب اسم المنتج والسعر الصحيح");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("products")
+    .insert({
+      name,
+      price,
+      image_url,
+      description,
+      active: true
+    });
+
+  document.getElementById("productMessage").textContent =
+    error ? "خطأ: " + error.message : "تمت إضافة المنتج بنجاح";
+
+  if (!error) {
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("image").value = "";
+    document.getElementById("description").value = "";
+  }
 }
 
-async function logout(){
- await db.auth.signOut();
- location.reload();
+async function logout() {
+  await supabaseClient.auth.signOut();
+  location.reload();
 }
 
-let loginBox;
-supabaseClient...auth.getSession().then(({data})=>{
- if(data.session)showPanel();
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error(error);
+    return;
+  }
+  if (data.session) {
+    showPanel();
+  }
 });
 </script>
+
 </body>
 </html>
