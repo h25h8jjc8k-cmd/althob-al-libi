@@ -1,136 +1,345 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الثوب الليبي | متجرنا</title>
-<style>
-:root{--ink:#17212b;--gold:#b68b45;--cream:#f7f4ee;--white:#fff;--muted:#68727c;--line:#e5e0d8}
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--cream);color:var(--ink)}
-header{background:#17212b;color:#fff;padding:22px 16px;text-align:center;border-bottom:4px solid var(--gold)}
-header h1{margin:0;font-size:28px}header p{margin:8px 0 0;color:#e6d5b4}
-.wrap{max-width:1050px;margin:24px auto;padding:0 14px}.notice{background:#fff7e5;border:1px solid #ead7aa;padding:12px;border-radius:10px;margin-bottom:18px;font-size:14px}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #00000008}
-.photo{height:210px;background:#e9e4da;display:flex;align-items:center;justify-content:center;color:#827967;font-size:14px}.photo img{width:100%;height:100%;object-fit:cover}.info{padding:15px}.info h3{margin:0 0 8px}.price{color:#986c25;font-weight:bold;font-size:19px}.desc{color:var(--muted);font-size:14px;min-height:35px}
-button{border:0;border-radius:9px;background:var(--gold);color:#fff;font-weight:bold;padding:12px 16px;cursor:pointer;font-size:15px}button.dark{background:#17212b}button.light{background:#eee;color:#17212b}
-.panel{background:#fff;padding:20px;border-radius:14px;border:1px solid var(--line);margin:20px 0}.panel h2{margin-top:0}
-label{display:block;font-size:14px;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #d5d1ca;border-radius:8px;font:inherit;background:#fff}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hidden{display:none}
-.orderline{border-bottom:1px solid var(--line);padding:12px 0}.small{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);padding:24px}
-@media(max-width:600px){.formgrid{grid-template-columns:1fr}header h1{font-size:23px}}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الثوب الليبي | متجر الملابس</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f7f6f3;
+ color:#222;
+}
+header{
+ background:#171717;
+ color:white;
+ text-align:center;
+ padding:25px 15px;
+}
+header h1{
+ margin:0;
+ color:#d5ad70;
+ font-size:27px;
+}
+header p{margin:9px 0 0;color:#ddd}
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:20px 14px;
+}
+.section-title{
+ text-align:center;
+ margin:25px 0;
+ color:#765329;
+}
+.products{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+.card{
+ background:white;
+ border-radius:13px;
+ overflow:hidden;
+ box-shadow:0 3px 12px rgba(0,0,0,.07);
+}
+.product-image{
+ width:100%;
+ aspect-ratio:4/5;
+ overflow:hidden;
+ background:#eee;
+}
+.product-image img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+}
+.product-info{padding:12px}
+.product-info h3{
+ margin:0 0 9px;
+ font-size:16px;
+}
+.price{
+ color:#946b31;
+ font-weight:bold;
+ font-size:18px;
+ margin-bottom:12px;
+}
+.order-btn{
+ background:#222;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:12px;
+ width:100%;
+ font-size:15px;
+ font-weight:bold;
+}
+.empty{
+ text-align:center;
+ padding:35px;
+ color:#777;
+}
+.form-box{
+ background:white;
+ border-radius:13px;
+ padding:20px;
+ margin:25px 0;
+ display:none;
+}
+.form-box h3{color:#8a642e}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ margin:7px 0;
+ border:1px solid #ddd;
+ border-radius:8px;
+ font-size:15px;
+ font-family:Arial;
+}
+.submit-btn{
+ width:100%;
+ padding:14px;
+ background:#8a642e;
+ color:white;
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+ font-size:16px;
+}
+#message{
+ text-align:center;
+ font-weight:bold;
+ margin-top:12px;
+}
+footer{
+ text-align:center;
+ background:#171717;
+ color:#ddd;
+ padding:20px;
+ margin-top:30px;
+}
+@media(min-width:700px){
+ .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+}
+@media(min-width:950px){
+ .products{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
 </head>
+
 <body>
-<header><h1>الثوب الليبي</h1><p>أناقة أصيلة • تفصيل يليق بك</p></header>
-<main class="wrap">
-<div class="notice" id="connectionNote">جاري تجهيز الاتصال بالمتجر...</div>
-<section><h2>منتجاتنا</h2><div id="products" class="products"></div></section>
-<section class="panel" id="orderPanel"><h2>إتمام الطلب</h2><p id="selectedProduct">اختار المنتج من القائمة أولاً.</p>
-<form id="orderForm"><input type="hidden" id="productId"><div class="formgrid">
-<div><label>الاسم الكامل</label><input id="customerName" required></div>
-<div><label>رقم الهاتف</label><input id="phone" type="tel" required></div>
-<div><label>المدينة</label><input id="city" required placeholder="مثلاً طرابلس"></div>
-<div><label>العنوان بالتفصيل</label><input id="address" required></div>
-<div><label>المقاس</label><select id="size" required><option value="">اختار المقاس</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2XL</option><option>3XL</option><option>4XL</option><option>5XL</option><option>حسب الطلب</option></select></div>
-<div><label>الكمية</label><input id="qty" type="number" min="1" value="1" required></div>
-</div><label>ملاحظات (اختياري)</label><textarea id="notes" rows="2"></textarea><div class="actions"><button type="submit">إرسال الطلب</button></div><p id="orderMsg" role="status"></p></form></section>
-<section class="panel"><h2>لوحة الإدارة</h2><p class="small">لصاحب المتجر فقط: سجّل دخولك بحساب المسؤول الذي أنشأته في Supabase Auth.</p>
-<div id="loginBox"><label>البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username"><label>كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password"><div class="actions"><button class="dark" id="loginBtn" type="button">دخول الإدارة</button></div></div>
-<div id="adminBox" class="hidden"><p id="adminStatus"></p><div class="actions"><button class="dark" id="loadOrders" type="button">عرض الطلبات</button><button class="light" id="logoutBtn" type="button">تسجيل خروج</button></div><div id="orders"></div>
-<h3>إضافة منتج</h3><form id="productForm"><label>اسم المنتج</label><input id="pName" required><label>السعر بالدينار</label><input id="pPrice" type="number" min="0" required><label>رابط صورة المنتج (URL)</label><input id="pImage" type="url" placeholder="https://..."><label>وصف مختصر</label><input id="pDesc"><div class="actions"><button type="submit">إضافة المنتج</button></div></form></div>
-</section>
-</main><footer>الثوب الليبي © متجر إلكتروني</footer>
+
+<header>
+<h1>الثوب الليبي</h1>
+<p>أناقة تليق بك ✨</p>
+</header>
+
+<main class="container">
+
+<h2 class="section-title">تشكيلة منتجاتنا</h2>
+
+<div id="products" class="products">
+<div class="empty">جاري تحميل المنتجات...</div>
+</div>
+
+<div class="form-box" id="orderBox">
+<h3>إتمام الطلب</h3>
+<p id="selectedProduct"></p>
+
+<form id="orderForm">
+
+<input id="customerName" placeholder="الاسم الكامل" required>
+<input id="phone" type="tel" placeholder="رقم الهاتف" required>
+
+<select id="city" required>
+<option value="">اختر المدينة</option>
+<option>طرابلس</option>
+<option>بنغازي</option>
+<option>مصراتة</option>
+<option>الزاوية</option>
+<option>زليتن</option>
+<option>الخمس</option>
+<option>غريان</option>
+<option>سبها</option>
+<option>سرت</option>
+<option>طبرق</option>
+<option>البيضاء</option>
+<option>درنة</option>
+<option>بني وليد</option>
+<option>ترهونة</option>
+<option>مدينة أخرى</option>
+</select>
+
+<input id="address" placeholder="العنوان بالتفصيل" required>
+<input id="size" placeholder="المقاس المطلوب" required>
+<input id="quantity" type="number" min="1" value="1" placeholder="الكمية" required>
+<textarea id="notes" placeholder="ملاحظات إضافية (اختياري)"></textarea>
+
+<button class="submit-btn" type="submit">تأكيد الطلب</button>
+</form>
+
+<p id="message"></p>
+</div>
+
+</main>
+
+<footer>
+الثوب الليبي © جميع الحقوق محفوظة
+</footer>
+
 <script>
-/* ضع Publishable key الخاص بمشروعك هنا فقط. لا تضع Secret أو service_role. */
-const SUPABASE_URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
-const configured = SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("PASTE_");
-const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
+const KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
 
-const sample = [
- {id:"demo1",name:"كشابية كشمير",price:150,image_url:"",description:"خامة شتوية أنيقة وتفصيل مرتب"},
- {id:"demo2",name:"كشابية شمواه",price:150,image_url:"",description:"ستايل راقٍ ومناسب للشتاء"},
- {id:"demo3",name:"الثوب الليبي",price:120,image_url:"",description:"أناقة ليبية أصيلة"}
-];
-let currentProducts = sample;
-const el = id => document.getElementById(id);
-function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function drawProducts(items){
- currentProducts=items;
- el("products").innerHTML=items.map(p=>`<article class="card"><div class="photo">${p.image_url?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`:"صورة المنتج"}</div><div class="info"><h3>${escapeHtml(p.name)}</h3><p class="desc">${escapeHtml(p.description||"")}</p><p class="price">${escapeHtml(p.price)} د.ل</p><button type="button" onclick="chooseProduct('${String(p.id).replace(/'/g,"")}')">اطلب الآن</button></div></article>`).join("")||"<p>لا توجد منتجات حالياً.</p>";
-}
-window.chooseProduct=id=>{
- const p=currentProducts.find(x=>String(x.id)===String(id)); if(!p)return;
- el("productId").value=p.id;
- el("selectedProduct").textContent=`المنتج: ${p.name} — ${p.price} د.ل`;
- el("orderPanel").scrollIntoView({behavior:"smooth"});
-};
-async function refreshProducts(){
- if(!db)return;
- const {data,error}=await db.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
- if(error){el("connectionNote").textContent="تعذر تحميل المنتجات. راجع إعدادات قاعدة البيانات.";return;}
- if(data && data.length) drawProducts(data);
-}
-if(db){
- el("connectionNote").textContent="المتجر متصل بقاعدة البيانات.";
- refreshProducts();
-}else{
- el("connectionNote").textContent="باقي إدخال Publishable key لتفعيل استقبال الطلبات أونلاين.";
-}
-drawProducts(sample);
+const db = window.supabase.createClient(URL,KEY);
 
-el("orderForm").addEventListener("submit",async e=>{
+let selected = null;
+
+async function loadProducts(){
+
+ const area = document.getElementById("products");
+ area.innerHTML = '<div class="empty">جاري تحميل المنتجات...</div>';
+
+ const {data,error} = await db
+ .from("products")
+ .select("*")
+ .eq("active",true)
+ .order("created_at",{ascending:false});
+
+ if(error){
+  area.innerHTML='<div class="empty">تعذر تحميل المنتجات. حاول لاحقاً.</div>';
+  console.error(error);
+  return;
+ }
+
+ if(!data || data.length===0){
+  area.innerHTML='<div class="empty">لا توجد منتجات متاحة حالياً</div>';
+  return;
+ }
+
+ area.innerHTML="";
+
+ data.forEach(product=>{
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const imageBox=document.createElement("div");
+  imageBox.className="product-image";
+
+  const img=document.createElement("img");
+  img.src=product.image_url || "";
+  img.alt=product.name;
+  img.loading="lazy";
+
+  img.onerror=()=>{
+   imageBox.innerHTML='<div class="empty">الصورة غير متاحة</div>';
+  };
+
+  imageBox.appendChild(img);
+
+  const info=document.createElement("div");
+  info.className="product-info";
+
+  const name=document.createElement("h3");
+  name.textContent=product.name;
+
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent=product.price+" دينار";
+
+  const button=document.createElement("button");
+  button.className="order-btn";
+  button.textContent="اطلب الآن";
+
+  button.onclick=()=>{
+   selected=product;
+   document.getElementById("selectedProduct").textContent=
+    "المنتج: "+product.name+" | السعر: "+product.price+" دينار";
+
+   document.getElementById("orderBox").style.display="block";
+   document.getElementById("message").textContent="";
+
+   document.getElementById("orderBox").scrollIntoView({
+    behavior:"smooth"
+   });
+  };
+
+  info.append(name,price,button);
+  card.append(imageBox,info);
+  area.appendChild(card);
+
+ });
+}
+
+document.getElementById("orderForm").addEventListener("submit",async function(e){
+
  e.preventDefault();
- const pid=el("productId").value;
- if(!pid){el("orderMsg").textContent="اختار المنتج أولاً.";return;}
- const p=currentProducts.find(x=>String(x.id)===String(pid));
- if(!db){el("orderMsg").textContent="المتجر لم يتصل بقاعدة البيانات بعد. أكمل إدخال المفتاح أولاً.";return;}
- const payload={
-  customer_name:el("customerName").value.trim(),
-  phone:el("phone").value.trim(),
-  city:el("city").value.trim(),
-  address:el("address").value.trim(),
-  product:p?.name||"منتج",
-  size:el("size").value,
-  quantity:Number(el("qty").value),
-  price:Number(p?.price||0),
-  notes:el("notes").value.trim(),
-  status:"جديد"
- };
- el("orderMsg").textContent="جاري إرسال الطلب...";
- const {error}=await db.from("store_orders").insert(payload);
- el("orderMsg").textContent=error?"تعذر إرسال الطلب. تأكد من إعدادات الجدول وحاول مرة أخرى.":"تم إرسال طلبك بنجاح، سنتواصل معك للتأكيد.";
- if(!error)e.target.reset();
+
+ if(!selected){
+  alert("اختر منتجاً أولاً");
+  return;
+ }
+
+ const message=document.getElementById("message");
+ const button=this.querySelector("button[type=submit]");
+
+ button.disabled=true;
+ button.textContent="جاري إرسال الطلب...";
+
+ const customer_name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const city=document.getElementById("city").value;
+ const address=document.getElementById("address").value.trim();
+ const size=document.getElementById("size").value.trim();
+ const quantity=Number(document.getElementById("quantity").value);
+ const notes=document.getElementById("notes").value.trim();
+
+ try{
+
+  const {error}=await db.from("store_orders").insert({
+   customer_name,
+   phone,
+   city,
+   address,
+   product:selected.name,
+   size,
+   quantity,
+   price:Number(selected.price)*quantity,
+   status:"جديد",
+   notes
+  });
+
+  if(error) throw error;
+
+  message.style.color="green";
+  message.textContent="تم إرسال طلبك بنجاح، شكراً لثقتك بنا ❤️";
+
+  this.reset();
+  selected=null;
+
+ }catch(error){
+
+  message.style.color="red";
+  message.textContent="تعذر إرسال الطلب: "+error.message;
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="تأكيد الطلب";
+
+ }
+
 });
 
-el("loginBtn").onclick=async()=>{
- if(!db){el("adminStatus").textContent="أدخل Publishable key في الملف أولاً.";return;}
- const {error}=await db.auth.signInWithPassword({email:el("adminEmail").value,password:el("adminPassword").value});
- if(error){el("adminStatus").textContent="تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.";return;}
- el("loginBox").classList.add("hidden");el("adminBox").classList.remove("hidden");
- el("adminStatus").textContent="تم تسجيل الدخول.";
-};
-el("logoutBtn").onclick=async()=>{
- await db?.auth.signOut();el("adminBox").classList.add("hidden");el("loginBox").classList.remove("hidden");el("orders").innerHTML="";
-};
-el("loadOrders").onclick=async()=>{
- const {data,error}=await db.from("store_orders").select("*").order("created_at",{ascending:false});
- el("orders").innerHTML=error?"تعذر تحميل الطلبات. تأكد من سياسة عرض الطلبات.":(data||[]).map(o=>`<div class="orderline"><b>${escapeHtml(o.customer_name)}</b> — ${escapeHtml(o.phone)}<br>${escapeHtml(o.product)} | ${escapeHtml(o.quantity)} × ${escapeHtml(o.price)} د.ل | ${escapeHtml(o.size)}<br>${escapeHtml(o.city)}، ${escapeHtml(o.address)}<br><span class="small">${escapeHtml(o.notes||"")}</span><label>الحالة</label><select onchange="updateStatus('${o.id}',this.value)"><option ${o.status==="جديد"?"selected":""}>جديد</option><option ${o.status==="قيد التجهيز"?"selected":""}>قيد التجهيز</option><option ${o.status==="تم الشحن"?"selected":""}>تم الشحن</option><option ${o.status==="مكتمل"?"selected":""}>مكتمل</option><option ${o.status==="ملغي"?"selected":""}>ملغي</option></select></div>`).join("")||"لا توجد طلبات.";
-};
-window.updateStatus=async(id,status)=>{
- const {error}=await db.from("store_orders").update({status}).eq("id",id);
- if(error)alert("لم يتم تحديث الحالة.");else el("loadOrders").click();
-};
-el("productForm").onsubmit=async e=>{
- e.preventDefault();
- const {error}=await db.from("products").insert({
-  name:el("pName").value.trim(),price:Number(el("pPrice").value),
-  image_url:el("pImage").value.trim()||null,description:el("pDesc").value.trim(),active:true
- });
- if(error){alert("تعذرت إضافة المنتج. تحقق من صلاحيات قاعدة البيانات.");return;}
- e.target.reset();await refreshProducts();alert("تمت إضافة المنتج.");
-};
+loadProducts();
 </script>
+
 </body>
 </html>
