@@ -3,16 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدارة متجر الثوب الليبي</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>إدارة الثوب الليبي</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f3f0;font-family:Arial,sans-serif;color:#171717}
-header{background:#111;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:24px}
-header p{color:#c5a66b;font-size:12px;margin:8px 0 0}
+body{margin:0;background:#f4f3f0;color:#171717;font-family:Arial,sans-serif}
+header{background:#111;color:white;text-align:center;padding:24px}
+header h1{margin:0;font-size:25px}
+header p{color:#c5a66b;font-size:12px}
 .container{max-width:900px;margin:25px auto;padding:12px}
-.panel{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 18px #00000009}
+.panel{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 4px 18px #00000009}
 h2{font-size:19px;margin-top:0}
 input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;margin:7px 0 14px;font-size:15px}
 label{font-size:13px;color:#555}
@@ -21,8 +20,12 @@ button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-size:14p
 .gold{background:#a17a35;color:white}
 .danger{background:#fce9e9;color:#a22}
 .gray{background:#eee;color:#222}
+button:disabled{opacity:.5;cursor:wait}
+.status{font-size:13px;margin:12px 0;color:#98702f;white-space:pre-wrap}
+#login{max-width:420px;margin:55px auto;padding:22px}
+.hidden{display:none!important}
 #preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin:12px 0}
-.photo{position:relative;height:125px;background:#eee;border-radius:9px;overflow:hidden}
+.photo{height:125px;position:relative;background:#eee;border-radius:9px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:contain}
 .photo button{position:absolute;top:5px;left:5px;background:#b22;color:white;padding:5px 9px}
 .product{border:1px solid #eee;border-radius:12px;padding:12px;margin:12px 0;display:flex;gap:12px;align-items:center}
@@ -32,9 +35,6 @@ button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-size:14p
 .product-info small{color:#777}
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .actions button{padding:8px 11px;font-size:12px}
-.status{color:#a17a35;font-size:12px;margin:8px 0}
-#login{max-width:400px;margin:70px auto;padding:20px}
-.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -47,15 +47,14 @@ button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-size:14p
 <div id="login" class="panel">
 <h2>تسجيل دخول الإدارة</h2>
 <label>البريد الإلكتروني</label>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
 <label>كلمة المرور</label>
-<input id="password" type="password" placeholder="كلمة المرور">
-<button class="primary" onclick="login()">دخول</button>
+<input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+<button class="primary" id="loginBtn" onclick="login()">دخول</button>
 <p id="loginMsg" class="status"></p>
 </div>
 
 <div id="dashboard" class="container hidden">
-
 <div class="panel">
 <h2 id="formTitle">إضافة منتج جديد</h2>
 
@@ -66,17 +65,16 @@ button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-size:14p
 <input id="price" type="number" min="0" placeholder="150">
 
 <label>وصف المنتج</label>
-<textarea id="description" rows="3" placeholder="اكتب وصف المنتج"></textarea>
+<textarea id="description" rows="3" placeholder="وصف المنتج"></textarea>
 
-<label>صور المنتج (يمكن اختيار عدة صور)</label>
+<label>صور المنتج - اختر عدة صور</label>
 <input id="images" type="file" accept="image/*" multiple onchange="previewImages()">
 
 <div id="preview"></div>
-
-<p class="status" id="uploadMsg"></p>
+<p id="uploadMsg" class="status"></p>
 
 <button class="primary" id="saveBtn" onclick="saveProduct()">حفظ المنتج</button>
-<button class="gray hidden" id="cancelBtn" onclick="cancelEdit()">إلغاء التعديل</button>
+<button class="gray hidden" id="cancelBtn" onclick="resetForm()">إلغاء التعديل</button>
 </div>
 
 <div class="panel">
@@ -88,28 +86,84 @@ button{cursor:pointer;border:0;border-radius:8px;padding:12px 16px;font-size:14p
 </div>
 
 <script>
-const URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
-const KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
+const SUPABASE_URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
 
-const db = supabase.createClient(URL,KEY);
-
+let accessToken = "";
 let selectedFiles = [];
 let savedImages = [];
 let editingId = null;
 let allProducts = [];
 
-async function login(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- const msg = document.getElementById("loginMsg");
- msg.textContent = "جاري تسجيل الدخول...";
+function headers(){
+ return {
+  "apikey":SUPABASE_KEY,
+  "Authorization":"Bearer "+accessToken,
+  "Content-Type":"application/json"
+ };
+}
 
- const {data,error} = await db.auth.signInWithPassword({email,password});
- if(error){
-  msg.textContent = "بيانات الدخول غير صحيحة";
+async function request(path,options={}){
+ const response = await fetch(SUPABASE_URL+path,{
+  ...options,
+  headers:{
+   ...headers(),
+   ...(options.headers||{})
+  }
+ });
+ const text = await response.text();
+ let data;
+ try{data=text?JSON.parse(text):null}catch(e){data=text}
+ if(!response.ok){
+  throw new Error(data?.message || data?.msg || data?.error_description || text || "حدث خطأ في الاتصال");
+ }
+ return data;
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMsg");
+ const btn=document.getElementById("loginBtn");
+
+ if(!email || !password){
+  msg.textContent="اكتب البريد الإلكتروني وكلمة المرور";
   return;
  }
- showDashboard();
+
+ btn.disabled=true;
+ btn.textContent="جاري تسجيل الدخول...";
+ msg.textContent="";
+
+ try{
+  const response=await fetch(
+   SUPABASE_URL+"/auth/v1/token?grant_type=password",
+   {
+    method:"POST",
+    headers:{
+     "apikey":SUPABASE_KEY,
+     "Content-Type":"application/json"
+    },
+    body:JSON.stringify({email,password})
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.msg || data.message || data.error_description || "تعذر تسجيل الدخول");
+  }
+
+  accessToken=data.access_token;
+  localStorage.setItem("nawras_admin_token",accessToken);
+
+  await showDashboard();
+ }catch(error){
+  msg.textContent="تعذر الدخول: "+error.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="دخول";
+ }
 }
 
 async function showDashboard(){
@@ -118,35 +172,51 @@ async function showDashboard(){
  await loadProducts();
 }
 
-async function checkSession(){
- const {data} = await db.auth.getSession();
- if(data.session) showDashboard();
-}
-checkSession();
-
 async function logout(){
- await db.auth.signOut();
+ accessToken="";
+ localStorage.removeItem("nawras_admin_token");
  location.reload();
 }
 
+async function checkSession(){
+ const token=localStorage.getItem("nawras_admin_token");
+ if(!token)return;
+
+ accessToken=token;
+
+ try{
+  const response=await fetch(SUPABASE_URL+"/auth/v1/user",{
+   headers:{
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+accessToken
+   }
+  });
+  if(!response.ok)throw new Error("انتهت الجلسة");
+  await showDashboard();
+ }catch(e){
+  accessToken="";
+  localStorage.removeItem("nawras_admin_token");
+ }
+}
+checkSession();
+
 function previewImages(){
- const files = Array.from(document.getElementById("images").files || []);
- selectedFiles = files;
+ selectedFiles=Array.from(document.getElementById("images").files||[]);
  renderPreview();
 }
 
 function renderPreview(){
- const area = document.getElementById("preview");
- area.innerHTML = "";
+ const area=document.getElementById("preview");
+ area.innerHTML="";
 
  savedImages.forEach((url,index)=>{
-  const box = document.createElement("div");
-  box.className = "photo";
-  const img = document.createElement("img");
-  img.src = url;
-  const remove = document.createElement("button");
-  remove.textContent = "×";
-  remove.onclick = ()=>{
+  const box=document.createElement("div");
+  box.className="photo";
+  const img=document.createElement("img");
+  img.src=url;
+  const remove=document.createElement("button");
+  remove.textContent="×";
+  remove.onclick=()=>{
    savedImages.splice(index,1);
    renderPreview();
   };
@@ -155,13 +225,15 @@ function renderPreview(){
  });
 
  selectedFiles.forEach((file,index)=>{
-  const box = document.createElement("div");
-  box.className = "photo";
-  const img = document.createElement("img");
-  img.src = URL.createObjectURL(file);
-  const remove = document.createElement("button");
-  remove.textContent = "×";
-  remove.onclick = ()=>{
+  const box=document.createElement("div");
+  box.className="photo";
+  const img=document.createElement("img");
+  const objectUrl=URL.createObjectURL(file);
+  img.src=objectUrl;
+  img.onload=()=>URL.revokeObjectURL(objectUrl);
+  const remove=document.createElement("button");
+  remove.textContent="×";
+  remove.onclick=()=>{
    selectedFiles.splice(index,1);
    renderPreview();
   };
@@ -171,53 +243,65 @@ function renderPreview(){
 }
 
 async function uploadImages(){
- const urls = [];
+ const urls=[];
 
  for(let i=0;i<selectedFiles.length;i++){
-  const file = selectedFiles[i];
-  const extension = file.name.split(".").pop().toLowerCase();
-  const path = Date.now() + "_" + Math.random().toString(36).slice(2) + "." + extension;
+  const file=selectedFiles[i];
+  const extension=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path=Date.now()+"_"+Math.random().toString(36).slice(2)+"."+extension;
 
-  document.getElementById("uploadMsg").textContent =
-   "جاري رفع الصورة " + (i+1) + " من " + selectedFiles.length;
+  document.getElementById("uploadMsg").textContent=
+   "جاري رفع الصورة "+(i+1)+" من "+selectedFiles.length;
 
-  const {error} = await db.storage.from("products").upload(path,file,{
-   upsert:false,
-   contentType:file.type
-  });
+  const response=await fetch(
+   SUPABASE_URL+"/storage/v1/object/products/"+path,
+   {
+    method:"POST",
+    headers:{
+     "apikey":SUPABASE_KEY,
+     "Authorization":"Bearer "+accessToken,
+     "Content-Type":file.type || "image/jpeg",
+     "x-upsert":"false"
+    },
+    body:file
+   }
+  );
 
-  if(error) throw error;
+  if(!response.ok){
+   const error=await response.text();
+   throw new Error("فشل رفع الصورة: "+error);
+  }
 
-  const {data} = db.storage.from("products").getPublicUrl(path);
-  urls.push(data.publicUrl);
+  urls.push(SUPABASE_URL+"/storage/v1/object/public/products/"+path);
  }
  return urls;
 }
 
 async function saveProduct(){
- const name = document.getElementById("name").value.trim();
- const price = Number(document.getElementById("price").value);
- const description = document.getElementById("description").value.trim();
- const msg = document.getElementById("uploadMsg");
- const btn = document.getElementById("saveBtn");
+ const name=document.getElementById("name").value.trim();
+ const price=Number(document.getElementById("price").value);
+ const description=document.getElementById("description").value.trim();
+ const msg=document.getElementById("uploadMsg");
+ const btn=document.getElementById("saveBtn");
 
- if(!name || !price || price<0){
-  msg.textContent = "اكتب اسم المنتج والسعر بشكل صحيح";
+ if(!name || !Number.isFinite(price) || price<=0){
+  msg.textContent="اكتب اسم المنتج والسعر بشكل صحيح";
   return;
  }
 
- btn.disabled = true;
- btn.textContent = "جاري الحفظ...";
+ btn.disabled=true;
+ btn.textContent="جاري الحفظ...";
+ msg.textContent="";
 
  try{
-  const newUrls = await uploadImages();
-  const imageUrls = [...savedImages,...newUrls];
+  const newUrls=await uploadImages();
+  const imageUrls=[...savedImages,...newUrls];
 
   if(!imageUrls.length){
    throw new Error("أضف صورة واحدة على الأقل");
   }
 
-  const record = {
+  const record={
    name,
    price,
    description,
@@ -226,157 +310,163 @@ async function saveProduct(){
    active:true
   };
 
-  let result;
   if(editingId){
-   result = await db.from("products").update({
-    name,
-    price,
-    description,
-    image_urls:imageUrls,
-    image_url:imageUrls[0]
-   }).eq("id",editingId);
+   await request("/rest/v1/products?id=eq."+encodeURIComponent(editingId),{
+    method:"PATCH",
+    headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify({
+     name,price,description,
+     image_urls:imageUrls,
+     image_url:imageUrls[0]
+    })
+   });
   }else{
-   result = await db.from("products").insert(record);
+   await request("/rest/v1/products",{
+    method:"POST",
+    headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify(record)
+   });
   }
 
-  if(result.error) throw result.error;
-
-  msg.textContent = "تم حفظ المنتج بنجاح";
+  msg.textContent="تم حفظ المنتج بنجاح";
   resetForm();
   await loadProducts();
+
  }catch(error){
-  msg.textContent = "خطأ: " + (error.message || "تعذر الحفظ");
+  msg.textContent="خطأ: "+error.message;
  }finally{
-  btn.disabled = false;
-  btn.textContent = editingId ? "حفظ التعديلات" : "حفظ المنتج";
+  btn.disabled=false;
+  btn.textContent=editingId?"حفظ التعديلات":"حفظ المنتج";
  }
 }
 
 async function loadProducts(){
- const list = document.getElementById("productList");
- list.textContent = "جاري تحميل المنتجات...";
+ const list=document.getElementById("productList");
+ list.textContent="جاري تحميل المنتجات...";
 
- const {data,error} = await db.from("products")
-  .select("*").order("created_at",{ascending:false});
+ try{
+  allProducts=await request("/rest/v1/products?select=*&order=created_at.desc");
+  list.innerHTML="";
 
- if(error){
-  list.textContent = "تعذر تحميل المنتجات: " + error.message;
-  return;
+  if(!allProducts.length){
+   list.textContent="لا توجد منتجات حالياً";
+   return;
+  }
+
+  allProducts.forEach(product=>{
+   const images=Array.isArray(product.image_urls)&&product.image_urls.length
+    ?product.image_urls
+    :(product.image_url?[product.image_url]:[]);
+
+   const box=document.createElement("div");
+   box.className="product";
+
+   const img=document.createElement("img");
+   img.src=images[0]||"";
+   img.alt=product.name;
+
+   const info=document.createElement("div");
+   info.className="product-info";
+
+   const title=document.createElement("strong");
+   title.textContent=product.name;
+
+   const details=document.createElement("small");
+   details.textContent=product.price+" د.ل • "+images.length+" صور • "+
+    (product.active?"ظاهر في المتجر":"مخفي");
+
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const edit=document.createElement("button");
+   edit.className="gold";
+   edit.textContent="تعديل";
+   edit.onclick=()=>editProduct(product.id);
+
+   const toggle=document.createElement("button");
+   toggle.className="gray";
+   toggle.textContent=product.active?"إخفاء":"إظهار";
+   toggle.onclick=()=>toggleProduct(product.id,!product.active);
+
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="حذف";
+   del.onclick=()=>deleteProduct(product.id);
+
+   actions.append(edit,toggle,del);
+   info.append(title,details,actions);
+   box.append(img,info);
+   list.appendChild(box);
+  });
+
+ }catch(error){
+  list.textContent="تعذر تحميل المنتجات: "+error.message;
  }
-
- allProducts = data || [];
- list.innerHTML = "";
-
- if(!allProducts.length){
-  list.textContent = "لا توجد منتجات";
-  return;
- }
-
- allProducts.forEach(product=>{
-  const images = Array.isArray(product.image_urls) && product.image_urls.length
-   ? product.image_urls
-   : (product.image_url ? [product.image_url] : []);
-
-  const box = document.createElement("div");
-  box.className = "product";
-
-  const img = document.createElement("img");
-  img.src = images[0] || "";
-  img.alt = product.name;
-
-  const info = document.createElement("div");
-  info.className = "product-info";
-
-  const title = document.createElement("strong");
-  title.textContent = product.name;
-
-  const details = document.createElement("small");
-  details.textContent = product.price + " د.ل • " + images.length + " صور • " +
-   (product.active ? "ظاهر في المتجر" : "مخفي");
-
-  const actions = document.createElement("div");
-  actions.className = "actions";
-
-  const edit = document.createElement("button");
-  edit.className = "gold";
-  edit.textContent = "تعديل";
-  edit.onclick = ()=>editProduct(product.id);
-
-  const toggle = document.createElement("button");
-  toggle.className = "gray";
-  toggle.textContent = product.active ? "إخفاء" : "إظهار";
-  toggle.onclick = ()=>toggleProduct(product.id,!product.active);
-
-  const del = document.createElement("button");
-  del.className = "danger";
-  del.textContent = "حذف";
-  del.onclick = ()=>deleteProduct(product.id);
-
-  actions.append(edit,toggle,del);
-  info.append(title,details,actions);
-  box.append(img,info);
-  list.appendChild(box);
- });
 }
 
 function editProduct(id){
- const product = allProducts.find(p=>String(p.id)===String(id));
- if(!product) return;
+ const product=allProducts.find(p=>String(p.id)===String(id));
+ if(!product)return;
 
- editingId = id;
- document.getElementById("name").value = product.name || "";
- document.getElementById("price").value = product.price || "";
- document.getElementById("description").value = product.description || "";
+ editingId=id;
+ document.getElementById("name").value=product.name||"";
+ document.getElementById("price").value=product.price||"";
+ document.getElementById("description").value=product.description||"";
 
- savedImages = Array.isArray(product.image_urls) && product.image_urls.length
-  ? [...product.image_urls]
-  : (product.image_url ? [product.image_url] : []);
+ savedImages=Array.isArray(product.image_urls)&&product.image_urls.length
+  ?[...product.image_urls]
+  :(product.image_url?[product.image_url]:[]);
 
- selectedFiles = [];
- document.getElementById("images").value = "";
- document.getElementById("formTitle").textContent = "تعديل المنتج";
- document.getElementById("saveBtn").textContent = "حفظ التعديلات";
+ selectedFiles=[];
+ document.getElementById("images").value="";
+ document.getElementById("formTitle").textContent="تعديل المنتج";
+ document.getElementById("saveBtn").textContent="حفظ التعديلات";
  document.getElementById("cancelBtn").classList.remove("hidden");
+
  renderPreview();
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function cancelEdit(){
- resetForm();
-}
-
 function resetForm(){
- editingId = null;
- savedImages = [];
- selectedFiles = [];
- document.getElementById("name").value = "";
- document.getElementById("price").value = "";
- document.getElementById("description").value = "";
- document.getElementById("images").value = "";
- document.getElementById("preview").innerHTML = "";
- document.getElementById("formTitle").textContent = "إضافة منتج جديد";
- document.getElementById("saveBtn").textContent = "حفظ المنتج";
+ editingId=null;
+ savedImages=[];
+ selectedFiles=[];
+ document.getElementById("name").value="";
+ document.getElementById("price").value="";
+ document.getElementById("description").value="";
+ document.getElementById("images").value="";
+ document.getElementById("preview").innerHTML="";
+ document.getElementById("uploadMsg").textContent="";
+ document.getElementById("formTitle").textContent="إضافة منتج جديد";
+ document.getElementById("saveBtn").textContent="حفظ المنتج";
  document.getElementById("cancelBtn").classList.add("hidden");
 }
 
 async function toggleProduct(id,active){
- const {error} = await db.from("products").update({active}).eq("id",id);
- if(error){
+ try{
+  await request("/rest/v1/products?id=eq."+encodeURIComponent(id),{
+   method:"PATCH",
+   headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify({active})
+  });
+  await loadProducts();
+ }catch(error){
   alert("تعذر تغيير حالة المنتج: "+error.message);
-  return;
  }
- await loadProducts();
 }
 
 async function deleteProduct(id){
- if(!confirm("هل أنت متأكد من حذف المنتج؟")) return;
+ if(!confirm("هل أنت متأكد من حذف المنتج؟"))return;
 
- const {error} = await db.from("products").delete().eq("id",id);
- if(error){
+ try{
+  await request("/rest/v1/products?id=eq."+encodeURIComponent(id),{
+   method:"DELETE",
+   headers:{"Prefer":"return=minimal"}
+  });
+  await loadProducts();
+ }catch(error){
   alert("تعذر الحذف: "+error.message);
-  return;
  }
- await loadProducts();
 }
 </script>
 </body>
