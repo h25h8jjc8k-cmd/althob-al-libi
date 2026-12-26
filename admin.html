@@ -55,12 +55,29 @@ const KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
 const db = supabase.createClient(URL, KEY);
 
 async function login(){
- const {error}=await db.auth.signInWithPassword({
-  email:document.getElementById("email").value,
-  password:document.getElementById("password").value
- });
- if(error){document.getElementById("message").textContent=error.message;return;}
- showPanel();
+ const msg = document.getElementById("message");
+ msg.textContent = "جاري تسجيل الدخول...";
+
+ try {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {error} = await db.auth.signInWithPassword({
+   email: email,
+   password: password
+  });
+
+  if(error){
+   msg.textContent = "خطأ: " + error.message;
+   return;
+  }
+
+  msg.textContent = "تم الدخول بنجاح";
+  await showPanel();
+
+ } catch(e) {
+  msg.textContent = "حدث خطأ: " + e.message;
+ }
 }
 
 async function showPanel(){
