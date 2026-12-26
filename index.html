@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -22,15 +23,35 @@ button{cursor:pointer}
   position:fixed;
   inset:0;
   z-index:100;
-  background:#111;
+  background:
+    radial-gradient(ellipse at 50% 40%,#403321 0%,#201b14 35%,#090909 100%);
   color:white;
   display:flex;
   flex-direction:column;
   justify-content:center;
   align-items:center;
   text-align:center;
-  padding:25px;
-  transition:opacity .6s,visibility .6s;
+  padding:30px;
+  overflow:hidden;
+  transition:opacity .7s,visibility .7s;
+}
+.welcome::before{
+  content:"";
+  position:absolute;
+  inset:17px;
+  border:1px solid #c9a96b50;
+  border-radius:5px;
+  pointer-events:none;
+}
+.welcome::after{
+  content:"";
+  position:absolute;
+  width:300px;
+  height:300px;
+  border:1px solid #c9a96b15;
+  border-radius:50%;
+  box-shadow:0 0 0 35px #c9a96b08,0 0 0 70px #c9a96b05;
+  pointer-events:none;
 }
 .welcome.hide{
   opacity:0;
@@ -38,44 +59,74 @@ button{cursor:pointer}
   pointer-events:none;
 }
 .logo-mark{
-  width:82px;
-  height:82px;
-  border:1px solid #c9a96b;
-  border-radius:27px;
+  width:110px;
+  height:110px;
+  border:1px solid #d4b477;
+  border-radius:32px;
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#d9bd87;
-  font-size:43px;
+  color:#e5c98f;
+  font-size:61px;
   font-weight:300;
-  margin-bottom:25px;
-  box-shadow:0 0 35px #c9a96b20;
+  margin-bottom:31px;
+  background:linear-gradient(145deg,#ffffff13,#ffffff02);
+  box-shadow:0 0 45px #c9a96b22;
+  animation:appear 1s ease both;
+  position:relative;
+  z-index:1;
 }
 .welcome h1{
-  font-size:30px;
-  letter-spacing:1px;
-  margin:0 0 12px;
+  font-size:35px;
+  letter-spacing:2px;
+  margin:0 0 15px;
+  font-weight:600;
+  animation:appear 1.2s ease both;
+  position:relative;
+  z-index:1;
 }
 .welcome p{
-  color:#aaa;
+  color:#d0c1a5;
   font-size:14px;
-  margin:0 0 35px;
+  letter-spacing:2px;
+  margin:0 0 43px;
+  animation:appear 1.4s ease both;
+  position:relative;
+  z-index:1;
 }
 .enter{
-  background:#c9a96b;
-  color:#171717;
+  background:linear-gradient(135deg,#e7d09e,#b58c50);
+  color:#17130d;
   border:0;
   border-radius:30px;
-  padding:14px 40px;
+  padding:15px 43px;
   font-size:15px;
   font-weight:bold;
+  box-shadow:0 8px 30px #c9a96b30;
+  transition:transform .3s;
+  animation:appear 1.6s ease both;
+  position:relative;
+  z-index:1;
+}
+.enter:active{transform:scale(.96)}
+.welcome-note{
+  position:absolute;
+  bottom:40px;
+  color:#82765f;
+  font-size:10px;
+  letter-spacing:3px;
+  z-index:1;
+}
+@keyframes appear{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
 }
 
 /* رأس الموقع */
 header{
   background:#111;
   color:white;
-  padding:19px 16px;
+  padding:18px 16px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -86,49 +137,32 @@ header{
   gap:10px;
 }
 .small-logo{
-  width:39px;
-  height:39px;
+  width:42px;
+  height:42px;
   border:1px solid #c9a96b;
-  border-radius:13px;
+  border-radius:14px;
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#d9bd87;
-  font-size:22px;
+  color:#e0c58e;
+  font-size:24px;
 }
-.brand-name{
-  font-weight:bold;
-  font-size:18px;
-}
-.brand-sub{
-  color:#aaa;
-  font-size:10px;
-  margin-top:4px;
-}
-.header-note{
-  color:#c9a96b;
-  font-size:11px;
-}
+.brand-name{font-weight:bold;font-size:18px}
+.brand-sub{color:#aaa;font-size:10px;margin-top:4px}
+.header-note{color:#c9a96b;font-size:11px}
 
-/* مقدمة المتجر */
+/* المقدمة */
 .hero{
   text-align:center;
-  padding:38px 15px 24px;
+  padding:39px 15px 26px;
 }
 .hero small{
   color:#a7864d;
-  letter-spacing:2px;
+  letter-spacing:3px;
   font-size:11px;
 }
-.hero h2{
-  font-size:25px;
-  margin:12px 0 9px;
-}
-.hero p{
-  color:#888;
-  font-size:13px;
-  margin:0;
-}
+.hero h2{font-size:26px;margin:12px 0 9px}
+.hero p{color:#888;font-size:13px;margin:0}
 
 /* المنتجات */
 .container{
@@ -140,16 +174,10 @@ header{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin:12px 2px 17px;
+  margin:12px 2px 18px;
 }
-.section-title h3{
-  margin:0;
-  font-size:17px;
-}
-.section-title span{
-  color:#999;
-  font-size:12px;
-}
+.section-title h3{margin:0;font-size:18px}
+.section-title span{color:#999;font-size:12px}
 .products{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -157,15 +185,17 @@ header{
 }
 .card{
   background:white;
-  border-radius:13px;
+  border-radius:14px;
   overflow:hidden;
   border:1px solid #eeeae3;
-  box-shadow:0 5px 18px #00000008;
+  box-shadow:0 5px 20px #00000009;
+  transition:transform .2s;
 }
+.card:active{transform:scale(.99)}
 .photo{
   width:100%;
   aspect-ratio:4/5;
-  background:#f1eee8;
+  background:#f0ede7;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -180,13 +210,8 @@ header{
   display:block;
   cursor:zoom-in;
 }
-.info{
-  padding:12px;
-}
-.info h3{
-  font-size:15px;
-  margin:0 0 7px;
-}
+.info{padding:13px}
+.info h3{font-size:15px;margin:0 0 7px}
 .description{
   color:#999;
   font-size:11px;
@@ -194,7 +219,7 @@ header{
   line-height:1.6;
 }
 .price{
-  font-size:18px;
+  font-size:19px;
   color:#a17b3f;
   font-weight:bold;
   margin:12px 0;
@@ -204,9 +229,10 @@ header{
   border:0;
   background:#171717;
   color:white;
-  border-radius:8px;
+  border-radius:9px;
   padding:12px 5px;
   font-size:13px;
+  transition:background .2s;
 }
 .order-btn:active{background:#a17b3f}
 
@@ -215,14 +241,14 @@ header{
   text-align:center;
   padding:35px 12px;
   color:#777;
-  line-height:1.8;
+  line-height:1.9;
 }
 .error{color:#a33}
 .retry{
   background:#171717;
   color:white;
   border:0;
-  padding:10px 20px;
+  padding:11px 22px;
   border-radius:8px;
   margin-top:10px;
 }
@@ -232,7 +258,7 @@ header{
   display:none;
   position:fixed;
   inset:0;
-  background:#0009;
+  background:#000a;
   z-index:50;
   align-items:center;
   justify-content:center;
@@ -241,21 +267,18 @@ header{
 }
 .modal-box{
   background:white;
-  border-radius:15px;
+  border-radius:16px;
   width:100%;
   max-width:430px;
-  padding:21px;
+  padding:22px;
   margin:auto;
 }
-.modal-box h2{
-  margin:0 0 10px;
-  font-size:21px;
-}
+.modal-box h2{margin:0 0 10px;font-size:21px}
 .selected-product{
   background:#f7f4ed;
   color:#98743e;
-  border-radius:8px;
-  padding:12px;
+  border-radius:9px;
+  padding:13px;
   margin:15px 0;
   font-size:14px;
   font-weight:bold;
@@ -265,37 +288,38 @@ header{
 .modal-box textarea{
   width:100%;
   padding:13px;
-  margin-bottom:10px;
+  margin-bottom:11px;
   border:1px solid #e4e4e4;
-  border-radius:8px;
+  border-radius:9px;
   font-size:14px;
   background:white;
+  outline:none;
 }
-.modal-box textarea{
-  min-height:70px;
-  resize:vertical;
+.modal-box input:focus,
+.modal-box select:focus,
+.modal-box textarea:focus{
+  border-color:#b58c50;
 }
-.actions{
-  display:flex;
-  gap:9px;
-}
+.modal-box textarea{min-height:75px;resize:vertical}
+.actions{display:flex;gap:9px}
 .actions button{
   flex:1;
   padding:13px 5px;
   border:0;
-  border-radius:8px;
+  border-radius:9px;
   font-size:14px;
 }
 .submit{background:#171717;color:white}
+.submit:disabled{opacity:.5}
 .cancel{background:#eee;color:#333}
 #message{
   font-size:13px;
   text-align:center;
   margin:10px 0;
-  line-height:1.7;
+  line-height:1.8;
 }
 
-/* تكبير الصورة */
+/* تكبير الصور */
 .viewer{
   display:none;
   position:fixed;
@@ -323,11 +347,11 @@ header{
 }
 
 footer{
-  margin-top:40px;
+  margin-top:42px;
   background:#111;
   color:#ddd;
   text-align:center;
-  padding:28px 15px;
+  padding:30px 15px;
   font-size:13px;
 }
 footer strong{color:#c9a96b}
@@ -340,6 +364,10 @@ footer p{color:#888;font-size:11px}
 @media(min-width:950px){
   .products{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+@media(max-width:360px){
+  .welcome h1{font-size:29px}
+  .header-note{font-size:9px}
+}
 </style>
 </head>
 
@@ -349,8 +377,9 @@ footer p{color:#888;font-size:11px}
 <div class="welcome" id="welcome">
   <div class="logo-mark">ث</div>
   <h1>الثوب الليبي</h1>
-  <p>الأناقة الليبية... عنوان الفخامة</p>
-  <button class="enter" onclick="enterStore()">اكتشف منتجاتنا</button>
+  <p>أصالة الماضي، أناقة الحاضر</p>
+  <button class="enter" onclick="enterStore()">اكتشف مجموعتنا</button>
+  <div class="welcome-note">AL THOB AL LIBI</div>
 </div>
 
 <!-- رأس المتجر -->
@@ -365,12 +394,14 @@ footer p{color:#888;font-size:11px}
   <div class="header-note">أناقة • جودة • تميز</div>
 </header>
 
+<!-- مقدمة المتجر -->
 <section class="hero">
   <small>AL THOB AL LIBI</small>
   <h2>اختار أناقتك</h2>
   <p>تشكيلة مميزة من المنتجات الليبية</p>
 </section>
 
+<!-- المنتجات -->
 <main class="container">
   <div class="section-title">
     <h3>منتجاتنا</h3>
@@ -384,6 +415,7 @@ footer p{color:#888;font-size:11px}
 <footer>
   <strong>الثوب الليبي</strong>
   <p>شكراً لزيارتكم وثقتكم بنا ❤️</p>
+  <p>AL THOB AL LIBI</p>
 </footer>
 
 <!-- نموذج الطلب -->
@@ -429,18 +461,18 @@ footer p{color:#888;font-size:11px}
   </div>
 </div>
 
-<!-- عارض الصورة -->
+<!-- عارض الصور -->
 <div class="viewer" id="viewer" onclick="closeImage()">
   <button type="button" onclick="closeImage()">×</button>
   <img id="largeImage" alt="صورة المنتج">
 </div>
 
 <script>
-/* الاتصال بقاعدة البيانات */
+/* إعداد قاعدة البيانات */
 const SUPABASE_URL = "https://wqafbcjzcmsxrhhydskl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
 
-const headers = {
+const API_HEADERS = {
   "apikey": SUPABASE_KEY,
   "Authorization": "Bearer " + SUPABASE_KEY
 };
@@ -448,17 +480,17 @@ const headers = {
 const productsArea = document.getElementById("products");
 let selectedProduct = null;
 
-/* الترحيب */
+/* شاشة الترحيب */
 function enterStore(){
   document.getElementById("welcome").classList.add("hide");
 }
 
-/* عرض السعر */
+/* تنسيق الأسعار */
 function formatPrice(price){
   return Number(price || 0).toLocaleString("ar-LY") + " د.ل";
 }
 
-/* جلب المنتجات */
+/* تحميل المنتجات */
 async function loadProducts(){
   productsArea.innerHTML =
     '<div class="loading">جاري تحميل المنتجات...</div>';
@@ -467,7 +499,10 @@ async function loadProducts(){
     const response = await fetch(
       SUPABASE_URL +
       "/rest/v1/products?select=id,name,price,image_url,description,active,created_at&active=eq.true&order=created_at.desc",
-      {method:"GET",headers:headers}
+      {
+        method:"GET",
+        headers:API_HEADERS
+      }
     );
 
     const result = await response.json();
@@ -493,7 +528,7 @@ async function loadProducts(){
 
       const img = document.createElement("img");
       img.src = product.image_url || "";
-      img.alt = product.name || "منتج";
+      img.alt = product.name || "منتج الثوب الليبي";
       img.loading = "lazy";
       img.decoding = "async";
 
@@ -567,7 +602,7 @@ function closeOrder(){
   document.getElementById("orderModal").style.display = "none";
 }
 
-/* تكبير الصور */
+/* تكبير الصورة */
 function openImage(url){
   if(!url) return;
 
@@ -587,7 +622,6 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
 
   const button = document.getElementById("submitBtn");
   const message = document.getElementById("message");
-
   const quantity = Number(document.getElementById("quantity").value);
 
   if(!Number.isInteger(quantity) || quantity < 1){
@@ -618,7 +652,7 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
       {
         method:"POST",
         headers:{
-          ...headers,
+          ...API_HEADERS,
           "Content-Type":"application/json",
           "Prefer":"return=minimal"
         },
@@ -627,8 +661,15 @@ document.getElementById("orderForm").addEventListener("submit",async function(e)
     );
 
     if(!response.ok){
-      const error = await response.json();
-      throw new Error(error.message || "تعذر تسجيل الطلب");
+      const errorText = await response.text();
+      let errorMessage = errorText;
+
+      try{
+        const errorData = JSON.parse(errorText);
+        errorMessage = errorData.message || errorData.hint || errorText;
+      }catch(e){}
+
+      throw new Error(errorMessage || "تعذر تسجيل الطلب");
     }
 
     message.textContent = "تم إرسال طلبك بنجاح ❤️";
