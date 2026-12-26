@@ -53,10 +53,14 @@ th{color:#d8b45d}
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
 </div>
 <div class="row">
-<button id="ordersTab">الحجوزات</button>
-<button id="productsTab">المنتجات</button>
+<button onclick="viewOrders('غير مسجل')">الحجوزات الجديدة</button>
+<button onclick="viewOrders('تم الحجز')">تم الحجز في النورس</button>
+<button id="refreshOrders" class="secondary">تحديث</button>
 </div>
-</div>
+<select id="filter" onchange="loadOrders()" style="display:none">
+<option value="غير مسجل" selected>الحجوزات الجديدة</option>
+<option value="تم الحجز">تم الحجز في النورس</option>
+</select>
 
 <section id="ordersSection" class="panel">
 <h2>الحجوزات</h2>
