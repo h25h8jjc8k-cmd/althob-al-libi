@@ -472,6 +472,89 @@ async function deleteProduct(id){
   alert("تعذر الحذف: "+error.message);
  }
 }
+ async function loadOrders(){
+ const box=document.getElementById("ordersList");
+ box.textContent="جاري تحميل الحجوزات...";
+
+ try{
+  const orders=await request(
+   "/rest/v1/store_orders?select=*&order=created_at.desc"
+  );
+
+  box.innerHTML="";
+
+  if(!orders.length){
+   box.textContent="لا توجد حجوزات حتى الآن";
+   return;
+  }
+
+  orders.forEach(o=>{
+   const card=document.createElement("div");
+   card.className="panel";
+
+   const title=document.createElement("h2");
+   title.textContent="طلب من: "+(o.customer_name||"غير معروف");
+
+   const details=document.createElement("p");
+   details.style.whiteSpace="pre-wrap";
+   details.textContent=
+    "الهاتف: "+(o.phone||"—")+
+    "\nالمدينة: "+(o.city||"—")+
+    "\nالعنوان: "+(o.address||"—")+
+    "\nالمنتج: "+(o.product||"—")+
+    "\nالمقاس: "+(o.size||"—")+
+    "\nالكمية: "+(o.quantity||"—")+
+    "\nالسعر: "+(o.price||"—")+" دينار"+
+    "\nالتاريخ: "+(o.created_at?new Date(o.created_at).toLocaleString("ar-LY"):"—")+
+    "\nملاحظات: "+(o.notes||"لا توجد");
+
+   const status=document.createElement("select");
+   status.style.width="100%";
+   status.style.padding="12px";
+   status.style.margin="10px 0";
+
+   ["جديد","قيد التجهيز","تم التسليم","ملغي"].forEach(s=>{
+    const option=document.createElement("option");
+    option.value=s;
+    option.textContent=s;
+    status.appendChild(option);
+   });
+
+   status.value=o.status||"جديد";
+
+   const btn=document.createElement("button");
+   btn.className="primary";
+   btn.textContent="تحديث حالة الطلب";
+   btn.onclick=()=>updateOrder(o.id,status.value,btn);
+
+   card.append(title,details,status,btn);
+   box.appendChild(card);
+  });
+
+ }catch(error){
+  box.textContent="خطأ تحميل الحجوزات: "+error.message;
+ }
+}
+
+async function updateOrder(id,status,btn){
+ btn.disabled=true;
+ try{
+  await request(
+   "/rest/v1/store_orders?id=eq."+encodeURIComponent(id),
+   {
+    method:"PATCH",
+    headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify({status:status})
+   }
+  );
+  alert("تم تحديث حالة الطلب");
+  await loadOrders();
+ }catch(error){
+  alert("خطأ: "+error.message);
+ }finally{
+  btn.disabled=false;
+ }
+}
 </script>
 </body>
 </html>
