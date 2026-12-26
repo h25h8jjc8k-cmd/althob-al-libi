@@ -274,7 +274,10 @@ async function loadOrders(){
   msg("orderMsg","تعذر تحميل الحجوزات:\n"+e.message);
  }
 }
-
+function viewOrders(status){
+ $("filter").value=status;
+ loadOrders();
+}
 function selectOrders(value){
  document.querySelectorAll(".orderCheck").forEach(c=>c.checked=value);
 }
@@ -296,8 +299,9 @@ async function markOrders(){
     body:JSON.stringify({nawras_status:"تم الحجز"})
    }
   );
-  msg("orderMsg","تم تحديث الحجوزات المحددة.");
-  loadOrders();
+$("filter").value="غير مسجل";
+msg("orderMsg","تم نقل الحجوزات إلى قسم تم الحجز في النورس بنجاح.");
+loadOrders();
  }catch(e){
   msg("orderMsg","تعذر تحديث الحجوزات:\n"+e.message);
  }
