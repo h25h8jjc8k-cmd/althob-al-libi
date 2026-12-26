@@ -559,9 +559,15 @@ footer strong{
 
       <div class="field">
         <label>رقم الهاتف</label>
-        <input id="phone" required type="tel" placeholder="09xxxxxxxx" pattern="[0-9+ ]{8,20}">
-      </div>
-
+       <input
+id="phone"
+required
+type="tel"
+placeholder="09xxxxxxxx"
+pattern="09[1234][0-9]{7}"
+maxlength="10"
+minlength="10"
+title="أدخل رقم ليبي يبدأ بـ 091 أو 092 أو 093 أو 094 ويتكون من 10 أرقام">
       <div class="field">
         <label>المدينة</label>
         <select id="city" required>
