@@ -850,7 +850,10 @@ body:JSON.stringify(order)
 15000
 );
 
-// ضع كود Lead هنا
+// Meta Pixel: تسجيل طلب ناجح
+if (typeof window.fbq === "function") {
+    fbq('track', 'Lead');
+}
 
 closeModal("orderModal");
 document.getElementById("orderForm").reset();
