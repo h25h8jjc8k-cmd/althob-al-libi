@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>إدارة الثوب الليبي</title>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:#eee;font-family:Arial,sans-serif}
@@ -48,8 +51,8 @@ th{color:#d8b45d}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <h1>الثوب الليبي</h1>
 <div class="small">لوحة الإدارة والتحكم</div>
@@ -71,6 +74,13 @@ th{color:#d8b45d}
 <div class="row">
 <h2>لوحة التحكم</h2>
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
+</div>
+
+<div class="panel">
+<h3>إشعارات الإدارة</h3>
+<p class="small">فعّل الإشعارات على جهاز الإدارة لاستقبال تنبيه عند وصول طلب جديد.</p>
+<button id="enableNotifications">🔔 تفعيل إشعارات الإدارة</button>
+<div id="notifyMsg" class="msg hidden"></div>
 </div>
 
 <div class="nav row">
@@ -110,17 +120,9 @@ th{color:#d8b45d}
 <table>
 <thead>
 <tr>
-<th>تحديد</th>
-<th>الزبون</th>
-<th>الهاتف</th>
-<th>المدينة</th>
-<th>العنوان</th>
-<th>المنتج</th>
-<th>المقاس</th>
-<th>الكمية</th>
-<th>السعر</th>
-<th>حالة النورس</th>
-<th>التاريخ</th>
+<th>تحديد</th><th>الزبون</th><th>الهاتف</th><th>المدينة</th>
+<th>العنوان</th><th>المنتج</th><th>المقاس</th><th>الكمية</th>
+<th>السعر</th><th>حالة النورس</th><th>التاريخ</th>
 </tr>
 </thead>
 <tbody id="ordersBody"></tbody>
@@ -132,11 +134,9 @@ th{color:#d8b45d}
 
 <div class="panel">
 <h2 id="productFormTitle">إضافة منتج جديد</h2>
-
 <input id="pname" placeholder="اسم المنتج">
 <input id="pprice" type="number" min="0" step="0.01" placeholder="السعر بالدينار الليبي">
 <textarea id="pdesc" placeholder="وصف المنتج"></textarea>
-
 <label class="small">صور المنتج (يمكن اختيار أكثر من صورة)</label>
 <input id="pimages" type="file" accept="image/*" multiple>
 <div id="imagePreview" class="preview"></div>
@@ -145,7 +145,6 @@ th{color:#d8b45d}
 <button id="addProduct">حفظ المنتج</button>
 <button id="cancelEdit" class="secondary hidden">إلغاء التعديل</button>
 </div>
-
 <div id="productMsg" class="msg hidden"></div>
 </div>
 
@@ -164,6 +163,7 @@ th{color:#d8b45d}
 const BASE="https://wqafbcjzcmsxrhhydskl.supabase.co";
 const KEY="sb_publishable_Gv90uY4ZsEEf4z8g5cQf6w_7h7_eIb_";
 const SESSION_KEY="althob_admin_session";
+const ONESIGNAL_APP_ID="58ef1213-45fd-4614-b710-8cd8a522f6b8";
 
 const $=id=>document.getElementById(id);
 
@@ -171,12 +171,15 @@ let session=null;
 let currentOrderStatus="غير مسجل";
 let editingProduct=null;
 let existingProductImages=[];
+let oneSignalInstance=null;
+let oneSignalInitPromise=null;
 
 function msg(id,text){
  const el=$(id);
  el.textContent=text;
  el.classList.remove("hidden");
 }
+
 function clearMsg(id){
  $(id).textContent="";
  $(id).classList.add("hidden");
@@ -190,23 +193,32 @@ function headers(token){
  };
 }
 
+function saveSession(s){
+ session=s;
+ localStorage.setItem(SESSION_KEY,JSON.stringify(s));
+}
+
+function clearSession(){
+ session=null;
+ localStorage.removeItem(SESSION_KEY);
+}
+
 async function refreshSession(){
  if(!session?.refresh_token)throw new Error("انتهت جلسة الدخول");
 
  const response=await fetch(BASE+"/auth/v1/token?grant_type=refresh_token",{
   method:"POST",
-  headers:{
-   "apikey":KEY,
-   "Content-Type":"application/json"
-  },
+  headers:{"apikey":KEY,"Content-Type":"application/json"},
   body:JSON.stringify({refresh_token:session.refresh_token})
  });
 
  const data=await response.json();
+
  if(!response.ok||!data.access_token){
   clearSession();
   throw new Error("انتهت جلسة الدخول، سجل الدخول مرة أخرى");
  }
+
  saveSession(data);
  return data;
 }
@@ -227,22 +239,21 @@ async function request(path,options={},retry=true){
 
  const text=await response.text();
  let data=null;
- try{data=text?JSON.parse(text):null}catch(e){data=text}
+
+ try{data=text?JSON.parse(text):null}
+ catch(e){data=text}
 
  if(!response.ok){
-  throw new Error(data?.message||data?.msg||data?.error_description||data?.error||("خطأ HTTP "+response.status));
+  throw new Error(
+   data?.message||data?.msg||data?.error_description||
+   data?.error||("خطأ HTTP "+response.status)
+  );
  }
+
  return data;
 }
 
-function saveSession(s){
- session=s;
- localStorage.setItem(SESSION_KEY,JSON.stringify(s));
-}
-function clearSession(){
- session=null;
- localStorage.removeItem(SESSION_KEY);
-}
+/* تسجيل الدخول */
 
 async function login(){
  clearMsg("loginMsg");
@@ -262,10 +273,7 @@ async function login(){
  try{
   const response=await fetch(BASE+"/auth/v1/token?grant_type=password",{
    method:"POST",
-   headers:{
-    "apikey":KEY,
-    "Content-Type":"application/json"
-   },
+   headers:{"apikey":KEY,"Content-Type":"application/json"},
    body:JSON.stringify({email,password})
   });
 
@@ -274,6 +282,7 @@ async function login(){
   if(!response.ok){
    throw new Error(data.msg||data.message||data.error_description||"بيانات الدخول غير صحيحة");
   }
+
   if(!data.access_token)throw new Error("لم يتم استلام جلسة الدخول");
 
   saveSession(data);
@@ -301,6 +310,68 @@ async function logout(){
  $("password").value="";
 }
 
+/* OneSignal - إشعارات الإدارة */
+
+async function initializeOneSignal(){
+ if(oneSignalInstance)return oneSignalInstance;
+ if(oneSignalInitPromise)return oneSignalInitPromise;
+
+ oneSignalInitPromise=new Promise((resolve,reject)=>{
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+
+  window.OneSignalDeferred.push(async function(OneSignal){
+   try{
+    await OneSignal.init({
+     appId:ONESIGNAL_APP_ID
+    });
+
+    oneSignalInstance=OneSignal;
+    resolve(OneSignal);
+   }catch(error){
+    reject(error);
+   }
+  });
+ });
+
+ return oneSignalInitPromise;
+}
+
+async function enableAdminNotifications(){
+ const btn=$("enableNotifications");
+
+ clearMsg("notifyMsg");
+ btn.disabled=true;
+ btn.textContent="جاري تفعيل الإشعارات...";
+
+ try{
+  const OneSignal=await initializeOneSignal();
+
+  if(!OneSignal.Notifications.isPushSupported()){
+   throw new Error("هذا المتصفح لا يدعم الإشعارات.");
+  }
+
+  await OneSignal.Notifications.requestPermission();
+
+  if(!OneSignal.Notifications.permission){
+   throw new Error("لم تسمح للمتصفح بإرسال الإشعارات.");
+  }
+
+  await OneSignal.User.PushSubscription.optIn();
+
+  await OneSignal.User.addTag("store_role","admin");
+
+  msg("notifyMsg","تم تفعيل إشعارات الإدارة على هذا الجهاز بنجاح. 🔔");
+  btn.textContent="الإشعارات مفعّلة";
+
+ }catch(error){
+  msg("notifyMsg","تعذر تفعيل الإشعارات: "+(error.message||error));
+  btn.textContent="إعادة تفعيل الإشعارات";
+  btn.disabled=false;
+ }
+}
+
+/* التنقل */
+
 function showSection(section){
  const orders=section==="orders";
 
@@ -318,12 +389,16 @@ function showSection(section){
 
 function viewOrders(status){
  currentOrderStatus=status;
+
  $("newOrdersTab").classList.toggle("activeTab",status==="غير مسجل");
  $("newOrdersTab").classList.toggle("secondary",status!=="غير مسجل");
  $("doneOrdersTab").classList.toggle("activeTab",status==="تم الحجز");
  $("doneOrdersTab").classList.toggle("secondary",status!=="تم الحجز");
+
  loadOrders();
 }
+
+/* الحجوزات */
 
 async function loadOrders(){
  const body=$("ordersBody");
@@ -349,9 +424,9 @@ async function loadOrders(){
 
   data.forEach(o=>{
    const tr=document.createElement("tr");
-
    const td=document.createElement("td");
    const cb=document.createElement("input");
+
    cb.type="checkbox";
    cb.className="check orderCheck";
    cb.value=o.id;
@@ -422,6 +497,8 @@ async function markOrders(){
  }
 }
 
+/* الإحصائيات */
+
 async function loadStats(){
  try{
   const [products,orders]=await Promise.all([
@@ -440,12 +517,15 @@ async function loadStats(){
  }
 }
 
+/* الصور والمنتجات */
+
 function previewImages(){
  const box=$("imagePreview");
  box.innerHTML="";
 
  [...$("pimages").files].forEach(file=>{
   if(!file.type.startsWith("image/"))return;
+
   const img=document.createElement("img");
   img.src=URL.createObjectURL(file);
   box.appendChild(img);
@@ -488,6 +568,7 @@ async function uploadImages(files){
 function resetProductForm(){
  editingProduct=null;
  existingProductImages=[];
+
  $("pname").value="";
  $("pprice").value="";
  $("pdesc").value="";
@@ -500,6 +581,7 @@ function resetProductForm(){
 
 function editProduct(p){
  editingProduct=p;
+
  existingProductImages=Array.isArray(p.image_urls)&&p.image_urls.length
   ?[...p.image_urls]
   :(p.image_url?[p.image_url]:[]);
@@ -531,13 +613,14 @@ async function addProduct(){
  const price=Number($("pprice").value);
  const description=$("pdesc").value.trim();
  const files=[...$("pimages").files];
+ const isEditing=!!editingProduct;
 
  if(!name||!Number.isFinite(price)||price<=0){
   msg("productMsg","أدخل اسم المنتج وسعراً صحيحاً.");
   return;
  }
 
- if(!editingProduct&&files.length===0){
+ if(!isEditing&&files.length===0){
   msg("productMsg","اختر صورة واحدة على الأقل للمنتج.");
   return;
  }
@@ -558,13 +641,15 @@ async function addProduct(){
    image_urls:allImages
   };
 
-  if(editingProduct){
+  if(isEditing){
    await request("/rest/v1/products?id=eq."+encodeURIComponent(editingProduct.id),{
     method:"PATCH",
     headers:{"Prefer":"return=minimal"},
     body:JSON.stringify(productData)
    });
+
    msg("productMsg","تم تعديل المنتج بنجاح.");
+
   }else{
    productData.active=true;
 
@@ -573,6 +658,7 @@ async function addProduct(){
     headers:{"Prefer":"return=minimal"},
     body:JSON.stringify(productData)
    });
+
    msg("productMsg","تمت إضافة المنتج بنجاح.");
   }
 
@@ -698,10 +784,14 @@ async function deleteProduct(id){
  }
 }
 
+/* ربط الأزرار */
+
 $("loginBtn").addEventListener("click",login);
+
 $("password").addEventListener("keydown",e=>{
  if(e.key==="Enter")login();
 });
+
 $("email").addEventListener("keydown",e=>{
  if(e.key==="Enter")login();
 });
@@ -719,6 +809,9 @@ $("markOrders").addEventListener("click",markOrders);
 $("addProduct").addEventListener("click",addProduct);
 $("cancelEdit").addEventListener("click",resetProductForm);
 $("pimages").addEventListener("change",previewImages);
+$("enableNotifications").addEventListener("click",enableAdminNotifications);
+
+/* استعادة الجلسة */
 
 async function initialize(){
  try{
