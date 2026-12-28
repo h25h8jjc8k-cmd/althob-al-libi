@@ -77,15 +77,6 @@ font-weight:400;
 letter-spacing:1px;
 }
 
-.header-btn{
-background:var(--gold);
-color:#111;
-border:0;
-padding:10px 18px;
-border-radius:25px;
-font-weight:800;
-}
-
 .hero{
 background:linear-gradient(135deg,#111,#302719,#111);
 color:white;
@@ -118,6 +109,13 @@ font-weight:800;
 font-size:15px;
 }
 
+.hero-actions{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:12px;
+}
+
 .features{
 max-width:1100px;
 margin:20px auto;
@@ -146,7 +144,7 @@ margin-bottom:5px;
 
 .section{
 max-width:1200px;
-margin:35px auto;
+margin:20px auto 35px;
 padding:0 16px;
 }
 
@@ -260,7 +258,7 @@ background:#111;
 color:#ddd;
 text-align:center;
 padding:30px 15px;
-margin-top:50px;
+border-top:1px solid #33291a;
 font-size:13px;
 line-height:2;
 }
@@ -500,24 +498,8 @@ gap:12px;
 الثوب الليبي
 <small>LIBYAN ELEGANCE</small>
 </div>
-<button class="header-btn" onclick="scrollProducts()">تصفح المنتجات</button>
 </div>
 </header>
-
-<section class="hero">
-<h1>أناقة تليق بك</h1>
-<p>
-اكتشف أجمل الملابس والخامات المميزة.
-اختيارات راقية وأناقة بطابع ليبي أصيل.
-</p>
-<button class="hero-btn" onclick="scrollProducts()">اكتشف تشكيلتنا</button>
-</section>
-
-<div class="features">
-<div class="feature"><span>✦</span>خامات مميزة</div>
-<div class="feature"><span>🚚</span>توصيل لجميع المدن</div>
-<div class="feature"><span>☎</span>طلب مباشر وسهل</div>
-</div>
 
 <section class="section" id="productsSection">
 <div class="section-title">
@@ -526,6 +508,24 @@ gap:12px;
 </div>
 <div class="products" id="products">
 <div class="loading">جاري تحميل المنتجات...</div>
+</div>
+</section>
+
+<div class="features">
+<div class="feature"><span>✦</span>خامات مميزة</div>
+<div class="feature"><span>🚚</span>توصيل لجميع المدن</div>
+<div class="feature"><span>☎</span>طلب مباشر وسهل</div>
+</div>
+
+<section class="hero">
+<h1>أناقة تليق بك</h1>
+<p>
+اكتشف أجمل الملابس والخامات المميزة.
+اختيارات راقية وأناقة بطابع ليبي أصيل.
+</p>
+<div class="hero-actions">
+<button class="hero-btn" onclick="scrollProducts()">اكتشف تشكيلتنا</button>
+<button class="hero-btn" onclick="scrollProducts()">تصفح المنتجات</button>
 </div>
 </section>
 
