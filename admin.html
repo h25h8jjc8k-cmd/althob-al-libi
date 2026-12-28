@@ -38,6 +38,8 @@ th{color:#d8b45d}
 .stat strong{display:block;color:#d8b45d;font-size:25px;margin-top:8px}
 .preview{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .preview img{width:85px;height:85px;object-fit:contain;background:#fff;border-radius:8px}
+.previewItem{width:85px}
+.previewItem button{padding:5px;margin:4px 0 0;font-size:12px}
 .productActions{display:flex;gap:7px;flex-wrap:wrap}
 .productActions button{flex:1;min-width:100px}
 .status{color:#d8b45d}
@@ -390,6 +392,8 @@ async function enableAdminNotifications(){
 
 function showSection(section){
  const orders=section==="orders";
+ clearMsg("orderMsg");
+ clearMsg("productMsg");
 
  $("ordersSection").classList.toggle("hidden",!orders);
  $("productsSection").classList.toggle("hidden",orders);
@@ -405,6 +409,7 @@ function showSection(section){
 
 function viewOrders(status){
  currentOrderStatus=status;
+ clearMsg("orderMsg");
 
  $("newOrdersTab").classList.toggle("activeTab",status==="غير مسجل");
  $("newOrdersTab").classList.toggle("secondary",status!=="غير مسجل");
@@ -419,7 +424,6 @@ function viewOrders(status){
 async function loadOrders(){
  const body=$("ordersBody");
  body.innerHTML="<tr><td colspan='11'>جاري تحميل الحجوزات...</td></tr>";
- clearMsg("orderMsg");
 
  try{
   let path="/rest/v1/store_orders?select=*&order=created_at.desc";
@@ -539,6 +543,26 @@ function previewImages(){
  const box=$("imagePreview");
  box.innerHTML="";
 
+ existingProductImages.forEach(url=>{
+  const item=document.createElement("div");
+  item.className="previewItem";
+
+  const img=document.createElement("img");
+  img.src=url;
+
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="danger";
+  remove.textContent="حذف";
+  remove.onclick=()=>{
+   existingProductImages=existingProductImages.filter(u=>u!==url);
+   previewImages();
+  };
+
+  item.append(img,remove);
+  box.appendChild(item);
+ });
+
  [...$("pimages").files].forEach(file=>{
   if(!file.type.startsWith("image/"))return;
 
@@ -610,14 +634,7 @@ function editProduct(p){
  $("addProduct").textContent="حفظ التعديلات";
  $("cancelEdit").classList.remove("hidden");
 
- const preview=$("imagePreview");
- preview.innerHTML="";
-
- existingProductImages.forEach(url=>{
-  const img=document.createElement("img");
-  img.src=url;
-  preview.appendChild(img);
- });
+ previewImages();
 
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -636,7 +653,7 @@ async function addProduct(){
   return;
  }
 
- if(!isEditing&&files.length===0){
+ if(existingProductImages.length+files.length===0){
   msg("productMsg","اختر صورة واحدة على الأقل للمنتج.");
   return;
  }
@@ -693,7 +710,6 @@ async function addProduct(){
 async function loadProducts(){
  const list=$("productsList");
  list.textContent="جاري تحميل المنتجات...";
- clearMsg("productMsg");
 
  try{
   const data=await request("/rest/v1/products?select=*&order=created_at.desc");
@@ -768,6 +784,7 @@ async function loadProducts(){
 }
 
 async function toggleProduct(id,active){
+ clearMsg("productMsg");
  try{
   await request("/rest/v1/products?id=eq."+encodeURIComponent(id),{
    method:"PATCH",
@@ -785,6 +802,7 @@ async function toggleProduct(id,active){
 
 async function deleteProduct(id){
  if(!confirm("هل أنت متأكد من حذف هذا المنتج؟"))return;
+ clearMsg("productMsg");
 
  try{
   await request("/rest/v1/products?id=eq."+encodeURIComponent(id),{
@@ -816,7 +834,7 @@ $("logoutBtn").addEventListener("click",logout);
 $("ordersTab").addEventListener("click",()=>showSection("orders"));
 $("productsTab").addEventListener("click",()=>showSection("products"));
 $("refreshStats").addEventListener("click",loadStats);
-$("refreshOrders").addEventListener("click",loadOrders);
+$("refreshOrders").addEventListener("click",()=>{clearMsg("orderMsg");loadOrders();});
 $("newOrdersTab").addEventListener("click",()=>viewOrders("غير مسجل"));
 $("doneOrdersTab").addEventListener("click",()=>viewOrders("تم الحجز"));
 $("selectAll").addEventListener("click",()=>selectOrders(true));

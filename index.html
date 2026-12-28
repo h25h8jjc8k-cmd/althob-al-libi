@@ -324,6 +324,34 @@ height:100%;
 object-fit:contain;
 }
 
+.thumbs{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-bottom:15px;
+}
+
+.thumbs:empty{display:none}
+
+.thumbs button{
+width:62px;
+height:62px;
+padding:2px;
+border:2px solid #ddd;
+border-radius:9px;
+background:#f2eee7;
+overflow:hidden;
+}
+
+.thumbs button.active{border-color:var(--gold)}
+
+.thumbs img{
+width:100%;
+height:100%;
+object-fit:contain;
+display:block;
+}
+
 .field{margin-bottom:13px}
 
 .field label{
@@ -514,6 +542,7 @@ gap:12px;
 <div class="modal-image">
 <img id="detailsImage" src="" alt="صورة المنتج">
 </div>
+<div class="thumbs" id="detailsThumbs"></div>
 <div class="product-desc" id="detailsDesc"></div>
 <div class="price" id="detailsPrice"></div>
 <button class="submit-btn" onclick="orderFromDetails()">اضغط للطلب</button>
@@ -738,6 +767,7 @@ onerror="this.style.display='none';this.parentElement.innerHTML='الصورة غ
 <button class="order-btn" onclick="openOrder(${index})">اضغط للطلب</button>
 </div>
 </div>
+</div>
 `;
 }).join("");
 
@@ -747,13 +777,42 @@ container.innerHTML='<div class="empty">تعذر تحميل المنتجات. ت
 }
 }
 
+function showDetailsImages(images){
+const main=document.getElementById("detailsImage");
+const thumbs=document.getElementById("detailsThumbs");
+
+main.src=images[0] || "";
+thumbs.innerHTML="";
+
+if(images.length<2)return;
+
+images.forEach((url,i)=>{
+const button=document.createElement("button");
+button.type="button";
+button.setAttribute("aria-label","صورة "+(i+1));
+if(i===0)button.className="active";
+
+const img=document.createElement("img");
+img.src=url;
+img.alt="";
+button.appendChild(img);
+
+button.onclick=()=>{
+main.src=url;
+thumbs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));
+};
+
+thumbs.appendChild(button);
+});
+}
+
 function showDetails(index){
 selectedProduct = productsData[index];
 
 if(!selectedProduct)return;
 
 document.getElementById("detailsName").textContent=selectedProduct.name;
-document.getElementById("detailsImage").src=getImages(selectedProduct)[0] || "";
+showDetailsImages(getImages(selectedProduct));
 document.getElementById("detailsDesc").textContent=selectedProduct.description || "قطعة مميزة من تشكيلة الثوب الليبي";
 document.getElementById("detailsPrice").textContent=selectedProduct.price+" د.ل";
 
